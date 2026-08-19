@@ -1,35 +1,53 @@
-import { Tabs } from 'expo-router';
 import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Tabs, useRouter } from 'expo-router';
+import FloatingBottomBar from '@/src/components/navigation/FloatingBottomBar';
+import { useTranslation } from 'react-i18next';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { t } = useTranslation();
+  const router = useRouter();
 
   return (
     <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => {
+        const activeRoute = props.state.routes[props.state.index]?.name || 'home';
+        
+        const tabs: any[] = [
+          { name: 'home', icon: 'home', activeIcon: 'home', label: t('tabs.home', { defaultValue: 'Início' }) },
+          { name: 'score', icon: 'score', activeIcon: 'score', label: t('tabs.score', { defaultValue: 'Score' }) },
+          { name: 'challenges', icon: 'challenges', activeIcon: 'challenges', label: t('tabs.challenges', { defaultValue: 'Desafios' }) },
+          { name: 'profile', icon: 'profile', activeIcon: 'profile', label: t('tabs.profile', { defaultValue: 'Perfil' }) },
+        ];
+
+        return (
+          <FloatingBottomBar
+            tabs={tabs}
+            activeTab={activeRoute}
+            onTabPress={(tabName) => {
+              const route = props.state.routes.find(r => r.name === tabName);
+              if (route) {
+                const event = props.navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!event.defaultPrevented) {
+                  props.navigation.navigate(tabName);
+                }
+              }
+            }}
+            onCenterPress={() => {
+              router.push('/checkin');
+            }}
+          />
+        );
+      }}
+    >
+      <Tabs.Screen name="home" options={{ title: t('tabs.home', { defaultValue: 'Início' }) }} />
+      <Tabs.Screen name="score" options={{ title: t('tabs.score', { defaultValue: 'Score' }) }} />
+      <Tabs.Screen name="challenges" options={{ title: t('tabs.challenges', { defaultValue: 'Desafios' }) }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile', { defaultValue: 'Perfil' }) }} />
     </Tabs>
   );
 }
