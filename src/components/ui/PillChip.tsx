@@ -5,7 +5,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 export interface PillChipProps {
   label: string;
@@ -48,7 +48,7 @@ const PillChip: React.FC<PillChipProps> = ({
 
   const handlePress = () => {
     if (disabled) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     if (onPress) onPress();
   };
 

@@ -3,6 +3,7 @@ import { View, Text, Modal, Pressable, ScrollView } from 'react-native';
 import { useDashboard } from '@/src/contexts/DashboardContext';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 interface AddModuleModalProps {
   visible: boolean;
@@ -14,7 +15,7 @@ export const AddModuleModal: React.FC<AddModuleModalProps> = ({ visible, onClose
   const disabledModules = modules.filter((m) => !m.enabled);
 
   const handleAdd = (id: string) => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     addModule(id);
   };
 

@@ -3,6 +3,7 @@ import { View, Text, Pressable, Alert } from 'react-native';
 import QRCodeView from './QRCodeView';
 import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { useTranslation } from 'react-i18next';
 import { virtualCardInfo } from '@/src/data/mockData';
 import { AppIcon } from '../ui/AppIcon';
@@ -14,19 +15,19 @@ export default function UnimedVirtualCard() {
   const rotation = useSharedValue(0);
 
   const handleFlip = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     const nextFlipped = !flipped;
     setFlipped(nextFlipped);
     rotation.value = withTiming(nextFlipped ? 180 : 0, { duration: 400 });
   };
 
   const togglePrivacy = () => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     setHideDetails((prev) => !prev);
   };
 
   const copyNumber = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     Alert.alert('Copiado!', 'Número da carteirinha copiado para a área de transferência.');
   };
 

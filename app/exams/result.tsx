@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
@@ -74,12 +74,12 @@ export default function ExamResultScreen() {
   const hasCritical = MARKERS.some((m) => m.status === 'altered');
 
   const toggleExpand = (name: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setExpanded((curr) => (curr === name ? null : name));
   };
 
   const handleShare = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     Alert.alert('Compartilhar Laudo', 'Link seguro com validade de 24h gerado para envio ao seu médico.');
   };
 
@@ -115,14 +115,14 @@ export default function ExamResultScreen() {
         </Card>
 
         {/* Resumo da Análise */}
-        <Card delay={40} className="mb-4 rounded-2xl">
+        <Card delay={0} className="mb-4 rounded-2xl">
           <Type variant="body" color="text-ink-700 dark:text-ink-300">
             No geral, seus resultados mostram bons indicadores. Identificamos um ponto de atenção nos triglicerídeos, que pode responder favoravelmente a ajustes na rotina e acompanhamento com nutricionista.
           </Type>
         </Card>
 
         {hasCritical && (
-          <Card delay={60} className="mb-4 bg-danger-100 dark:bg-danger-900/30 border border-danger-500/20 rounded-2xl" elevated={false}>
+          <Card delay={0} className="mb-4 bg-danger-100 dark:bg-danger-900/30 border border-danger-500/20 rounded-2xl" elevated={false}>
             <View className="flex-row items-center gap-2.5">
               <AppIcon name="warning" size={20} color="#DC2626" />
               <View className="flex-1">
@@ -167,11 +167,11 @@ export default function ExamResultScreen() {
                 </Pressable>
 
                 {isExp && (
-                  <Animated.View entering={FadeIn.duration(200)} className="px-4 pb-4 pt-1 bg-slate-50 dark:bg-cardDark border-t border-slate-100 dark:border-slate-800">
+                  <View className="px-4 pb-4 pt-1 bg-slate-50 dark:bg-cardDark border-t border-slate-100 dark:border-slate-800">
                     <Type variant="bodySmall" color="text-ink-600 dark:text-ink-300">
                       {m.explanation}
                     </Type>
-                  </Animated.View>
+                  </View>
                 )}
               </Card>
             );

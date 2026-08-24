@@ -1,39 +1,43 @@
-export type AgeProfile = 'young' | 'adult' | 'senior';
+/**
+ * UniCare — Typography System
+ * Re-exports from ageProfiles for backward compatibility.
+ */
 
-const scales = {
-  young: {
-    base: 14,
-    h1: 28,
-    h2: 24,
-    h3: 20,
-    body: 14,
-    caption: 12,
-    label: 12,
-  },
-  adult: {
-    base: 16,
-    h1: 32,
-    h2: 28,
-    h3: 24,
-    body: 16,
-    caption: 14,
-    label: 14,
-  },
-  senior: {
-    base: 20,
-    h1: 40,
-    h2: 36,
-    h3: 32,
-    body: 20,
-    caption: 18,
-    label: 18,
-  },
+export type { DisplayMode as AgeProfile } from './ageProfiles';
+export { TYPE_SCALE_BASE } from './ageProfiles';
+import { DisplayMode, DISPLAY_PROFILES } from './ageProfiles';
+
+const legacyMap: Record<string, DisplayMode> = {
+  young: 'compact',
+  adult: 'balanced',
+  senior: 'expanded',
+  compact: 'compact',
+  balanced: 'balanced',
+  expanded: 'expanded',
 };
 
-export function getTypography(profile: AgeProfile) {
-  const scale = scales[profile];
+export function resolveDisplayMode(input: string): DisplayMode {
+  return legacyMap[input] ?? 'balanced';
+}
+
+export function getTypography(profile: string) {
+  const mode = resolveDisplayMode(profile);
+  const dp = DISPLAY_PROFILES[mode];
+  const scale = dp.fontScale;
+
+  const base = {
+    base: Math.round(15 * scale),
+    h1: Math.round(32 * scale),
+    h2: Math.round(26 * scale),
+    h3: Math.round(21 * scale),
+    body: Math.round(15 * scale),
+    bodySmall: Math.round(13 * scale),
+    caption: Math.round(11 * scale),
+    label: Math.round(13 * scale),
+  };
+
   return {
-    ...scale,
+    ...base,
     lineHeight: {
       tight: 1.2,
       normal: 1.5,

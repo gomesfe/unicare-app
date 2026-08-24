@@ -4,10 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Svg, Circle, Path, Polyline } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { AppIcon } from '@/src/components/ui/AppIcon';
 import { ModularGridContainer } from '@/src/components/modular-grid/ModularGridContainer';
 import { useModularGridStore } from '@/src/components/modular-grid/useModularGridStore';
+import { useAppStore } from '@/src/theme/useAppStore';
 import { WidgetItem } from '@/src/components/modular-grid/types';
 
 /**
@@ -16,13 +18,21 @@ import { WidgetItem } from '@/src/components/modular-grid/types';
  */
 export default function HomeScreen() {
   const router = useRouter();
+  const user = useAppStore((s) => s.user);
   const isEditMode = useModularGridStore((s) => s.isEditMode);
   const setEditMode = useModularGridStore((s) => s.setEditMode);
   const toggleEditMode = useModularGridStore((s) => s.toggleEditMode);
 
+  const userInitials = user?.name
+    ? user.name.split(' ').map((n) => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+    : 'UC';
+  const userFirstName = user?.firstName || (user?.name ? user.name.split(' ')[0] : 'Beneficiário');
+  const userFullName = user?.name || 'Beneficiário Unimed';
+  const userCardNumber = user?.unimedCardNumber || '0054 8291 0023 9910 0';
+
   const handleNavigate = (widget: WidgetItem) => {
     if (isEditMode) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     switch (widget.type) {
       case 'healthScore':
         router.push('/(tabs)/score');
@@ -740,7 +750,7 @@ export default function HomeScreen() {
               </View>
               <View className="flex-row justify-between items-end mt-1 pt-1.5 border-t border-slate-100 dark:border-slate-800">
                 <Type variant="caption" color="text-ink-600 dark:text-ink-300">
-                  Maria Clara Souza · 0054 8291 0023 9910
+                  {userFullName} · {userCardNumber}
                 </Type>
                 <Type variant="caption" weight="bold" color="text-[#00995D]">
                   Abrir Carteirinha →
@@ -768,13 +778,13 @@ export default function HomeScreen() {
             {/* Cartão Virtual em Destaque */}
             <View className="bg-slate-900 dark:bg-black p-3.5 rounded-2xl justify-between shadow-sm">
               <View className="flex-row justify-between items-center mb-2">
-                <Type variant="caption" color="text-slate-300" weight="bold">MARIA CLARA SOUZA</Type>
+                <Type variant="caption" color="text-slate-300" weight="bold">{userFullName.toUpperCase()}</Type>
                 <View className="w-5 h-5 rounded-full bg-[#00995D] items-center justify-center">
                   <AppIcon name="shield" size={11} color="#FFFFFF" />
                 </View>
               </View>
               <Type variant="bodySmall" weight="bold" color="text-white" style={{ letterSpacing: 1.5 }}>
-                0054 8291 0023 9910 0
+                {userCardNumber}
               </Type>
               <View className="flex-row justify-between items-center mt-2 pt-1.5 border-t border-slate-800">
                 <Type variant="caption" color="text-slate-400" style={{ fontSize: 9 }}>Validade: 12/2028</Type>
@@ -802,12 +812,12 @@ export default function HomeScreen() {
         <View className="flex-row items-center gap-3">
           <View className="w-11 h-11 rounded-full bg-slate-200 dark:bg-slate-800 items-center justify-center border border-slate-300 dark:border-slate-700 shadow-sm">
             <Type variant="body" weight="bold" color="text-[#00995D] dark:text-[#B1D34B]">
-              MC
+              {userInitials}
             </Type>
           </View>
           <View>
             <Type variant="caption" color="text-ink-500">Bom dia,</Type>
-            <Type variant="h2" weight="bold">Maria Clara</Type>
+            <Type variant="h2" weight="bold">{userFirstName}</Type>
           </View>
         </View>
 
@@ -815,7 +825,7 @@ export default function HomeScreen() {
           {isEditMode ? (
             <Pressable
               onPress={() => {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
                 setEditMode(false);
               }}
               className="bg-[#00995D] px-4 py-2 rounded-full shadow-md flex-row items-center gap-1.5"
@@ -835,7 +845,7 @@ export default function HomeScreen() {
               </Pressable>
               <Pressable
                 onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                  safeHaptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
                   toggleEditMode();
                 }}
                 className="w-10 h-10 rounded-full bg-white dark:bg-cardDark items-center justify-center border border-slate-200 dark:border-slate-800 shadow-sm"

@@ -25,7 +25,7 @@ export interface AppEnvConfig {
 export const ENV: AppEnvConfig = {
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL || 'https://api.unicare.unimed.com.br/v1',
   aiApiBaseUrl: process.env.EXPO_PUBLIC_AI_API_BASE_URL || 'https://ai.unicare.unimed.com.br/v1',
-  mockApiEnabled: process.env.EXPO_PUBLIC_MOCK_API_ENABLED !== 'false', // Default: true (desenvolvimento offline fluído)
+  mockApiEnabled: process.env.EXPO_PUBLIC_MOCK_API_ENABLED === 'true', // Default: false (chamadas HTTP reais)
   appEnv: (process.env.EXPO_PUBLIC_APP_ENV as 'development' | 'staging' | 'production') || 'development',
   apiTimeoutMs: Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS) || 15000,
   unimedOAuthClientId: process.env.EXPO_PUBLIC_UNIMED_OAUTH_CLIENT_ID || 'unicare_mobile_app',

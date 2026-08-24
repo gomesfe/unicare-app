@@ -6,7 +6,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 export interface AgeProfileCardProps {
   profile: 'young' | 'adult' | 'senior';
@@ -47,7 +47,7 @@ const AgeProfileCard: React.FC<AgeProfileCardProps> = ({
   };
 
   const handlePress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     onSelect();
   };
 

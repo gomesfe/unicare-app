@@ -1,11 +1,5 @@
-import React, { useEffect } from "react";
-import { ViewProps } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from "react-native-reanimated";
+import React from "react";
+import { View, ViewProps } from "react-native";
 import { useAppStore } from "@/src/theme/useAppStore";
 
 export type CardTint = "white" | "green" | "peach" | "blue" | "pink" | "purple" | "orange";
@@ -28,7 +22,8 @@ const TINT_STYLES: Record<CardTint, string> = {
 };
 
 /**
- * Card moderno com suporte a modo claro e escuro limpo, sem tons esverdeados no fundo geral.
+ * Card moderno e ultra-leve com suporte a modo claro e escuro limpo.
+ * Otimizado para renderizações instantâneas sem bloquear a thread JS/UI.
  */
 export function Card({
   delay = 0,
@@ -39,35 +34,20 @@ export function Card({
   children,
   ...rest
 }: CardProps) {
-  const opacity = useSharedValue(0);
-  const translateY = useSharedValue(12);
-  const motionLevel = useAppStore((s) => s.profile.motion);
-  const radius = useAppStore((s) => s.profile.cornerRadius);
-
-  useEffect(() => {
-    const d = motionLevel === "minimal" ? delay * 0.4 : delay;
-    const duration = motionLevel === "full" ? 380 : 220;
-    opacity.value = withDelay(d, withTiming(1, { duration }));
-    translateY.value = withDelay(d, withTiming(0, { duration }));
-  }, [delay, motionLevel]);
-
-  const animStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: translateY.value }],
-  }));
-
+  const profile = useAppStore((s) => s.profile);
+  const radius = Math.round(profile?.cornerRadius || 24);
   const tintClass = TINT_STYLES[tint] || TINT_STYLES.white;
 
   return (
-    <Animated.View
-      style={[animStyle, { borderRadius: radius || 24 }, style]}
+    <View
+      style={[{ borderRadius: radius }, style]}
       className={`${tintClass} p-4 ${
         elevated ? "shadow-sm shadow-black/5" : ""
       } ${className}`}
       {...rest}
     >
       {children}
-    </Animated.View>
+    </View>
   );
 }
 

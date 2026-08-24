@@ -4,6 +4,7 @@ import Slider from '@react-native-community/slider';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
@@ -31,7 +32,7 @@ export default function SettingsScreen() {
   } = useAppStore();
 
   const handleToggleTheme = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     toggleDarkMode();
     toggleColorScheme();
   };
@@ -63,7 +64,7 @@ export default function SettingsScreen() {
             <Slider
               minimumValue={0.85}
               maximumValue={1.4}
-              value={fontOverride ?? AGE_PROFILES[ageGroup].fontScale}
+              value={fontOverride ?? (AGE_PROFILES[ageGroup]?.fontScale || 1.0)}
               onValueChange={(val) => setFontOverride(val)}
               minimumTrackTintColor="#00995D"
               maximumTrackTintColor="#E4E8EB"
@@ -82,7 +83,7 @@ export default function SettingsScreen() {
                 <Pressable
                   key={g}
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    safeHaptics.impact();
                     setAgeGroup(g);
                   }}
                   className={`flex-1 py-2.5 rounded-xl items-center ${
@@ -131,7 +132,7 @@ export default function SettingsScreen() {
             <Switch
               value={consent.aiProcessing}
               onValueChange={(v) => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                safeHaptics.impact();
                 setConsent({ aiProcessing: v, aiAnalysis: v });
               }}
               trackColor={{ true: '#00995D', false: '#E4E8EB' }}
@@ -141,7 +142,7 @@ export default function SettingsScreen() {
             <Switch
               value={consent.communications}
               onValueChange={(v) => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                safeHaptics.impact();
                 setConsent({ communications: v });
               }}
               trackColor={{ true: '#00995D', false: '#E4E8EB' }}
@@ -158,7 +159,7 @@ export default function SettingsScreen() {
               label="Baixar meus dados (Art. 18 LGPD)"
               variant="secondary"
               onPress={() => {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
                 Alert.alert('Dados Exportados', 'Seu arquivo criptografado com os dados clínicos e exames foi enviado para seu e-mail.');
               }}
             />
@@ -166,7 +167,7 @@ export default function SettingsScreen() {
               label="Solicitar exclusão de conta e dados"
               variant="ghost"
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
                 Alert.alert(
                   'Excluir Conta',
                   'Tem certeza que deseja solicitar a exclusão de todos os seus dados e laudos? Esta ação é irreversível.',
@@ -200,7 +201,7 @@ export default function SettingsScreen() {
             border
             danger
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
               router.replace('/(auth)/login');
             }}
           />
@@ -256,7 +257,10 @@ function MenuRow({
 }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        safeHaptics.impact();
+        if (onPress) onPress();
+      }}
       className={`flex-row items-center justify-between py-3.5 ${
         border ? 'border-t border-slate-100 dark:border-slate-800' : ''
       }`}

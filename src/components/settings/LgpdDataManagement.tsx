@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { AppIcon } from '../ui/AppIcon';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 export default function LgpdDataManagement() {
   const { t } = useTranslation();
@@ -12,7 +13,7 @@ export default function LgpdDataManagement() {
   const [preventiveEnabled, setPreventiveEnabled] = useState(true);
 
   const handleToggleAi = (value: boolean) => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     setAiEnabled(value);
     Alert.alert(
       'Processamento por IA',
@@ -23,7 +24,7 @@ export default function LgpdDataManagement() {
   };
 
   const handleTogglePreventive = (value: boolean) => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     setPreventiveEnabled(value);
     Alert.alert(
       'Notificações Preventivas',
@@ -34,7 +35,7 @@ export default function LgpdDataManagement() {
   };
 
   const handleDownload = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
       'Portabilidade de Dados (Art. 18 LGPD)',
       'Seus dados de saúde e histórico clínico foram exportados em formato PDF/JSON estruturado.'
@@ -42,7 +43,7 @@ export default function LgpdDataManagement() {
   };
 
   const handleRevoke = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
     Alert.alert(
       'Revogar Consentimento LGPD',
       'Tem certeza que deseja revogar o consentimento? O processamento por IA e as recomendações preventivas serão pausados.',
@@ -62,7 +63,7 @@ export default function LgpdDataManagement() {
   };
 
   const handleDeleteAccount = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
     Alert.alert(
       'Solicitar Exclusão de Conta (Art. 18 LGPD)',
       'Esta ação é irreversível e excluirá permanentemente todo o seu histórico médico, exames e Health Score.',

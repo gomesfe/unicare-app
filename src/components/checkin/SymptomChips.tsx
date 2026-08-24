@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 interface SymptomChipsProps {
   selectedSymptoms: string[];
@@ -27,7 +27,7 @@ export default function SymptomChips({
   const { t } = useTranslation();
 
   const handleToggle = (symptom: string) => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     onToggleSymptom(symptom);
   };
 

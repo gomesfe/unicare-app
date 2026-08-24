@@ -7,16 +7,22 @@ import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { Card } from '@/src/components/ui/Card';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import UnicareLogo from '@/src/components/splash/UnicareLogo';
 
 export default function WelcomeScreen() {
   const router = useRouter();
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <ScrollView contentContainerClassName="px-6 pt-8 pb-10 flex-grow justify-between">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40, flexGrow: 1, justifyContent: 'space-between' }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <Animated.View entering={FadeInDown.duration(400)}>
-          <View className="w-16 h-16 rounded-3xl bg-[#00995D] items-center justify-center mb-6 shadow-md shadow-[#00995D]/20">
-            <Type variant="h2" weight="bold" color="text-white">UC</Type>
+          <View className="mb-6 self-start">
+            <UnicareLogo width={210} color="#00995D" />
           </View>
           <Type variant="display" weight="bold" className="mb-2">
             Bem-vindo ao UniCare
@@ -58,9 +64,14 @@ export default function WelcomeScreen() {
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.delay(400)} className="pt-8 gap-3">
+        <Animated.View entering={FadeInUp.delay(400)} className="pt-8 gap-2.5">
           <Button
-            label="Começar Agora"
+            label="Começar Agora (Criar Conta)"
+            onPress={() => router.push('/(auth)/signup')}
+          />
+          <Button
+            label="Já tenho uma conta"
+            variant="secondary"
             onPress={() => router.push('/(auth)/login')}
           />
         </Animated.View>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { AppIcon, IconName } from '../ui/AppIcon';
 
 export const MoodCheckinModule: React.FC = () => {
@@ -9,7 +9,7 @@ export const MoodCheckinModule: React.FC = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
 
   const handleSelect = (mood: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setSelectedMood(mood);
   };
 

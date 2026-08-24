@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
@@ -47,7 +48,7 @@ export default function QuickCheckinModal() {
   };
 
   const toggleSymptom = (s: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setSymptoms((prev) =>
       prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
     );
@@ -56,7 +57,7 @@ export default function QuickCheckinModal() {
   const hasSevere = symptoms.some((s) => SEVERE_SYMPTOMS.includes(s));
 
   const handleSubmit = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     if (hasSevere) {
       router.push('/card');
     } else {
@@ -87,7 +88,7 @@ export default function QuickCheckinModal() {
               <Pressable
                 key={i}
                 onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  safeHaptics.impact();
                   setMood(i);
                 }}
                 className={`w-14 h-14 py-2 px-1 rounded-2xl items-center justify-center ${

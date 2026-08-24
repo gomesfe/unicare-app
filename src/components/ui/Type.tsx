@@ -34,12 +34,14 @@ export function Type({
   ...rest
 }: TypeProps) {
   const scale = useEffectiveFontScale();
-  const size = TYPE_SCALE_BASE[variant] * scale;
+  const baseSize = TYPE_SCALE_BASE[variant] || 15;
+  const size = Math.round(baseSize * (scale || 1.0));
+  const lineHeight = Math.round(size * 1.4);
 
   return (
     <Text
-      className={`${WEIGHT_FONT[weight]} ${color} ${className}`}
-      style={[{ fontSize: size, lineHeight: size * 1.4 }, style]}
+      className={`${WEIGHT_FONT[weight] || WEIGHT_FONT.regular} ${color} ${className}`}
+      style={[{ fontSize: size, lineHeight }, style]}
       {...rest}
     >
       {children}

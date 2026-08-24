@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { View, TextInput, ScrollView, Pressable, Platform, Alert } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, TextInput, ScrollView, TouchableOpacity, Platform, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as LocalAuthentication from 'expo-local-authentication';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
 import { useAppStore } from '@/src/theme/useAppStore';
+import UnicareLogo from '@/src/components/splash/UnicareLogo';
 
 /**
  * Tela 2/14 — Login / Criar Conta (Módulo A)
@@ -17,21 +19,22 @@ import { useAppStore } from '@/src/theme/useAppStore';
 export default function LoginScreen() {
   const router = useRouter();
   const onboardingDone = useAppStore((s) => s.onboardingDone);
+  const setUser = useAppStore((s) => s.setUser);
 
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [loading, setLoading] = useState(false);
 
   // Login Form
-  const [identifier, setIdentifier] = useState('maria.souza@email.com');
-  const [loginPassword, setLoginPassword] = useState('••••••••');
+  const [identifier, setIdentifier] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   // Signup Form
-  const [name, setName] = useState('Maria Clara Souza');
-  const [cpf, setCpf] = useState('389.204.982-10');
-  const [email, setEmail] = useState('maria.souza@email.com');
-  const [signupPassword, setSignupPassword] = useState('123456');
-  const [confirmPassword, setConfirmPassword] = useState('123456');
+  const [name, setName] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [email, setEmail] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showSignupPassword, setShowSignupPassword] = useState(false);
 
   // Biometria State
@@ -87,7 +90,7 @@ export default function LoginScreen() {
 
   const handleBiometricAuth = async () => {
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
 
       const promptMsg =
         Platform.OS === 'ios'
@@ -102,7 +105,7 @@ export default function LoginScreen() {
       });
 
       if (result.success) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
         if (onboardingDone) {
           router.replace('/(tabs)/home');
         } else {
@@ -119,16 +122,29 @@ export default function LoginScreen() {
       Alert.alert('Campo Obrigatório', 'Por favor, informe seu CPF ou E-mail para entrar.');
       return;
     }
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (!loginPassword.trim()) {
+      Alert.alert('Campo Obrigatório', 'Por favor, digite sua senha.');
+      return;
+    }
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+      const isEmail = identifier.includes('@');
+      const cleanName = isEmail ? identifier.split('@')[0] : 'Beneficiário';
+      const formattedName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+      setUser({
+        name: formattedName,
+        firstName: formattedName,
+        email: isEmail ? identifier.trim() : undefined,
+        cpf: !isEmail ? identifier.trim() : undefined,
+      });
       if (onboardingDone) {
         router.replace('/(tabs)/home');
       } else {
         router.push('/(onboarding)/consent');
       }
-    }, 500);
+    }, 400);
   };
 
   const handleSignupSubmit = () => {
@@ -149,23 +165,33 @@ export default function LoginScreen() {
       return;
     }
 
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+      setUser({
+        name: name.trim(),
+        firstName: name.trim().split(' ')[0],
+        email: email.trim(),
+        cpf: cpf.trim(),
+      });
       router.push('/(onboarding)/consent');
-    }, 600);
+    }, 400);
   };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <ScrollView contentContainerClassName="px-6 pt-6 pb-12" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 48 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header Glass Brand */}
         <View className="items-center mb-6 pt-2">
-          <View className="w-14 h-14 rounded-3xl bg-[#00995D] items-center justify-center shadow-lg shadow-[#00995D]/25 mb-3">
-            <Type variant="h1" weight="bold" color="text-white">UC</Type>
+          <View className="mb-2">
+            <UnicareLogo width={200} color="#00995D" />
           </View>
-          <Type variant="display" weight="bold">UniCare</Type>
           <Type variant="bodySmall" color="text-ink-500" className="mt-0.5">
             Sua saúde, entendida de verdade.
           </Type>
@@ -173,50 +199,44 @@ export default function LoginScreen() {
 
         {/* iOS Segmented Control */}
         <View className="flex-row bg-slate-200/70 dark:bg-cardDark rounded-2xl p-1.5 mb-6 border border-slate-300/40 dark:border-slate-800">
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={0.7}
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              safeHaptics.impact();
               setMode('login');
             }}
-            className={`flex-1 py-3 rounded-xl items-center justify-center ${
-              mode === 'login'
-                ? 'bg-white dark:bg-slate-800 shadow-md shadow-black/10'
-                : 'bg-transparent'
-            }`}
+            className="flex-1 py-3 rounded-xl items-center justify-center bg-white dark:bg-slate-800 shadow-md shadow-black/10"
           >
             <Type
-              weight={mode === 'login' ? 'bold' : 'medium'}
-              color={mode === 'login' ? 'text-ink-900 dark:text-white' : 'text-ink-500'}
+              weight="bold"
+              color="text-ink-900 dark:text-white"
             >
               Entrar
             </Type>
-          </Pressable>
+          </TouchableOpacity>
 
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={0.7}
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setMode('signup');
+              safeHaptics.impact();
+              router.push('/(auth)/signup');
             }}
-            className={`flex-1 py-3 rounded-xl items-center justify-center ${
-              mode === 'signup'
-                ? 'bg-white dark:bg-slate-800 shadow-md shadow-black/10'
-                : 'bg-transparent'
-            }`}
+            className="flex-1 py-3 rounded-xl items-center justify-center bg-transparent"
           >
             <Type
-              weight={mode === 'signup' ? 'bold' : 'medium'}
-              color={mode === 'signup' ? 'text-ink-900 dark:text-white' : 'text-ink-500'}
+              weight="medium"
+              color="text-ink-500"
             >
               Criar conta
             </Type>
-          </Pressable>
+          </TouchableOpacity>
         </View>
 
         {/* FORMULÁRIO DINÂMICO */}
-        <Animated.View layout={Layout} key={mode} entering={FadeInDown.duration(260)} className="gap-3.5">
+        <View className="gap-3.5">
           {mode === 'login' ? (
             /* ABA ENTRAR */
-            <>
+            <Animated.View entering={FadeInDown.duration(200)} className="gap-3.5">
               <IOSInputField
                 label="CPF ou E-mail"
                 placeholder="000.000.000-00 ou seu@email.com"
@@ -236,7 +256,8 @@ export default function LoginScreen() {
                 onRightIconPress={() => setShowLoginPassword((s) => !s)}
               />
 
-              <Pressable
+              <TouchableOpacity
+                activeOpacity={0.7}
                 className="self-end py-1"
                 onPress={() =>
                   Alert.alert('Recuperação de Senha', 'Enviamos o link de redefinição de senha para seu e-mail cadastrado.')
@@ -245,7 +266,7 @@ export default function LoginScreen() {
                 <Type variant="bodySmall" color="text-[#00995D] dark:text-[#B1D34B]" weight="semibold">
                   Esqueci minha senha
                 </Type>
-              </Pressable>
+              </TouchableOpacity>
 
               <View className="mt-2 gap-3">
                 <Button
@@ -255,24 +276,25 @@ export default function LoginScreen() {
                 />
 
                 {hasBiometrics && (
-                  <Pressable
+                  <TouchableOpacity
+                    activeOpacity={0.7}
                     onPress={handleBiometricAuth}
-                    className="flex-row items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark active:opacity-75 shadow-sm"
+                    className="flex-row items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark shadow-sm"
                   >
                     <AppIcon name={biometricIcon} size={22} color="#00995D" />
                     <Type weight="bold" color="text-[#005C40] dark:text-[#B1D34B]">
                       {biometricTypeLabel}
                     </Type>
-                  </Pressable>
+                  </TouchableOpacity>
                 )}
               </View>
-            </>
+            </Animated.View>
           ) : (
             /* ABA CRIAR CONTA */
-            <>
+            <Animated.View entering={FadeInDown.duration(200)} className="gap-3.5">
               <IOSInputField
                 label="Nome completo"
-                placeholder="Ex: Maria Clara Souza"
+                placeholder="Ex: Seu Nome Completo"
                 value={name}
                 onChangeText={setName}
                 autoCapitalize="words"
@@ -320,7 +342,7 @@ export default function LoginScreen() {
                   loading={loading}
                 />
               </View>
-            </>
+            </Animated.View>
           )}
 
           {/* Divisor Social */}
@@ -333,31 +355,33 @@ export default function LoginScreen() {
           {/* Social Logins com Ícones Vetoriais */}
           <View className="flex-row gap-3">
             <View className="flex-1">
-              <Pressable
+              <TouchableOpacity
+                activeOpacity={0.7}
                 onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
                   router.push('/(onboarding)/consent');
                 }}
                 className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark shadow-sm"
               >
                 <AppIcon name="google" size={18} color="#EA4335" />
                 <Type weight="bold">Google</Type>
-              </Pressable>
+              </TouchableOpacity>
             </View>
             <View className="flex-1">
-              <Pressable
+              <TouchableOpacity
+                activeOpacity={0.7}
                 onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
                   router.push('/(onboarding)/consent');
                 }}
                 className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark shadow-sm"
               >
                 <AppIcon name="apple" size={18} color="#000000" />
                 <Type weight="bold">Apple</Type>
-              </Pressable>
+              </TouchableOpacity>
             </View>
           </View>
-        </Animated.View>
+        </View>
 
         {/* Rodapé Seguro com Ícone Vetorial */}
         <View className="flex-row items-center justify-center gap-1.5 mt-8">
@@ -375,27 +399,32 @@ function IOSInputField({
   onRightIconPress,
   ...inputProps
 }: { label: string; rightIcon?: IconName; onRightIconPress?: () => void } & React.ComponentProps<typeof TextInput>) {
+  const inputRef = useRef<TextInput>(null);
+
   return (
     <View>
       <Type variant="caption" weight="bold" color="text-ink-700 dark:text-ink-300" className="mb-1 ml-1">
         {label}
       </Type>
-      <View
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => inputRef.current?.focus()}
         className="flex-row items-center border border-slate-200 dark:border-slate-800 rounded-2xl px-4 bg-white dark:bg-cardDark shadow-sm shadow-black/5"
         style={{ minHeight: 52 }}
       >
         <TextInput
+          ref={inputRef}
           className="flex-1 text-ink-900 dark:text-white"
           placeholderTextColor="#9AA2A9"
-          style={{ fontSize: 15 }}
+          style={{ fontSize: 15, height: 50, paddingVertical: 8 }}
           {...inputProps}
         />
         {rightIcon && (
-          <Pressable onPress={onRightIconPress} className="py-2 pl-2">
+          <TouchableOpacity activeOpacity={0.7} onPress={onRightIconPress} className="py-2 pl-2">
             <AppIcon name={rightIcon} size={20} color="#64748B" />
-          </Pressable>
+          </TouchableOpacity>
         )}
-      </View>
+      </TouchableOpacity>
     </View>
   );
 }

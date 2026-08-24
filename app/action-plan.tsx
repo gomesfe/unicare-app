@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { Layout, FadeIn } from 'react-native-reanimated';
 import { Svg, Circle } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
@@ -46,11 +45,16 @@ export default function ActionPlanScreen() {
   const [tasks, setTasks] = useState(INITIAL_TASKS);
 
   const toggleTask = (tKey: Tab, id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setTasks((prev) => ({
       ...prev,
       [tKey]: prev[tKey].map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
     }));
+  };
+
+  const handleTabChange = (newTab: Tab) => {
+    safeHaptics.impact();
+    setTab(newTab);
   };
 
   return (
@@ -115,10 +119,7 @@ export default function ActionPlanScreen() {
           {TABS.map((t) => (
             <Pressable
               key={t.key}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setTab(t.key);
-              }}
+              onPress={() => handleTabChange(t.key)}
               className={`flex-1 items-center py-2.5 rounded-2xl ${
                 tab === t.key
                   ? 'bg-ink-900 dark:bg-white shadow-sm'
@@ -157,49 +158,47 @@ export default function ActionPlanScreen() {
 
         {/* Lista de Tarefas do Dia */}
         <Type variant="h3" weight="bold" className="mb-2 mt-1">Tarefas de Hoje</Type>
-        <Animated.View layout={Layout} key={tab} className="gap-2.5 mb-5">
-          {tasks[tab].map((task, i) => (
-            <Animated.View key={task.id} entering={FadeIn.delay(i * 50)}>
-              <Pressable onPress={() => toggleTask(tab, task.id)}>
-                <Card
-                  tint="white"
-                  elevated={false}
-                  className="flex-row items-center justify-between py-3.5 px-4 rounded-2xl"
-                >
-                  <View className="flex-row items-center flex-1 pr-2">
-                    <View
-                      className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${
-                        task.done ? 'bg-[#00995D] border-[#00995D]' : 'border-ink-300'
-                      }`}
-                    >
-                      {task.done && <AppIcon name="check" size={14} color="#FFFFFF" />}
-                    </View>
-                    <Type
-                      variant="bodySmall"
-                      weight="medium"
-                      color={task.done ? 'text-ink-400' : 'text-ink-900 dark:text-white'}
-                      style={task.done ? { textDecorationLine: 'line-through' } : {}}
-                    >
-                      {task.title}
-                    </Type>
+        <View className="gap-2.5 mb-5">
+          {tasks[tab].map((task) => (
+            <Pressable key={task.id} onPress={() => toggleTask(tab, task.id)}>
+              <Card
+                tint="white"
+                elevated={false}
+                className="flex-row items-center justify-between py-3.5 px-4 rounded-2xl"
+              >
+                <View className="flex-row items-center flex-1 pr-2">
+                  <View
+                    className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${
+                      task.done ? 'bg-[#00995D] border-[#00995D]' : 'border-ink-300 dark:border-slate-600'
+                    }`}
+                  >
+                    {task.done && <AppIcon name="check" size={14} color="#FFFFFF" />}
                   </View>
-                  {task.calories && (
-                    <View className="bg-ink-50 dark:bg-ink-800 px-2 py-0.5 rounded-full">
-                      <Type variant="caption" color="text-ink-500">{task.calories}</Type>
-                    </View>
-                  )}
-                </Card>
-              </Pressable>
-            </Animated.View>
+                  <Type
+                    variant="bodySmall"
+                    weight="medium"
+                    color={task.done ? 'text-ink-400' : 'text-ink-900 dark:text-white'}
+                    style={task.done ? { textDecorationLine: 'line-through' } : {}}
+                  >
+                    {task.title}
+                  </Type>
+                </View>
+                {task.calories && (
+                  <View className="bg-ink-50 dark:bg-ink-800 px-2 py-0.5 rounded-full">
+                    <Type variant="caption" color="text-ink-500">{task.calories}</Type>
+                  </View>
+                )}
+              </Card>
+            </Pressable>
           ))}
-        </Animated.View>
+        </View>
 
         {/* Aderência Semanal */}
         <Type variant="h3" weight="bold" className="mb-2">Aderência da Semana</Type>
         <Card tint="white" className="rounded-3xl p-4">
           <View className="flex-row justify-between py-1">
             {WEEK.map((day, i) => (
-              <View key={i} className="items-center gap-1.5">
+              <View key={`week-day-${i}`} className="items-center gap-1.5">
                 <Type variant="caption" color="text-ink-400">{day}</Type>
                 <View
                   className={`w-8 h-8 rounded-full items-center justify-center ${
@@ -231,7 +230,8 @@ function MiniProgressCircle({ progress, color }: { progress: number; color: stri
   const strokeWidth = 3.5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - progress * circumference;
+  const clampedProgress = Math.max(0, Math.min(1, progress || 0));
+  const strokeDashoffset = circumference - clampedProgress * circumference;
 
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>

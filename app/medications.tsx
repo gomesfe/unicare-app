@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, Pressable, Modal, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Type } from '@/src/components/ui/Type';
 import InputField from '@/src/components/ui/InputField';
 import { AppIcon } from '@/src/components/ui/AppIcon';
-import { medicationsList, Medication } from '@/src/data/mockData';
-import Animated, { FadeInUp, SlideInDown } from 'react-native-reanimated';
+import { Medication } from '@/src/data/mockData';
 
 const MedicationCard: React.FC<{ med: Medication; onToggle: (id: string) => void }> = ({ med, onToggle }) => {
   return (
@@ -27,7 +27,7 @@ const MedicationCard: React.FC<{ med: Medication; onToggle: (id: string) => void
       </View>
       <Pressable 
         onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          safeHaptics.impact();
           onToggle(med.id);
         }}
         className={`w-10 h-10 rounded-full items-center justify-center border-2 ${med.takenToday ? 'bg-[#00995D] border-[#00995D]' : 'border-slate-300 dark:border-slate-600'}`}
@@ -52,7 +52,7 @@ const AddMedicationSheet: React.FC<{
       Alert.alert('Campo Obrigatório', 'Por favor, informe o nome do medicamento.');
       return;
     }
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     onAdd({
       id: Date.now().toString(),
       name: name.trim(),
@@ -95,7 +95,7 @@ export default function MedicationsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   
-  const [meds, setMeds] = useState<Medication[]>(medicationsList);
+  const [meds, setMeds] = useState<Medication[]>([]);
   const [showAddSheet, setShowAddSheet] = useState(false);
 
   const toggleMed = (id: string) => {
@@ -119,27 +119,49 @@ export default function MedicationsScreen() {
       </View>
 
       <ScrollView className="px-6 pt-2" showsVerticalScrollIndicator={false}>
-        <Type variant="h3" weight="bold" className="mb-3 mt-2">{t('medications.todaySection', { defaultValue: 'Hoje' })}</Type>
-        {meds.map((med, index) => (
-          <Animated.View key={med.id} entering={FadeInUp.delay(index * 100)}>
-            <MedicationCard med={med} onToggle={toggleMed} />
-          </Animated.View>
-        ))}
+        {meds.length === 0 ? (
+          <View className="items-center py-12 px-4">
+            <View className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mb-4 border border-slate-200 dark:border-slate-700">
+              <AppIcon name="pill" size={32} color="#00995D" />
+            </View>
+            <Type variant="h3" weight="bold" className="text-center mb-1">
+              Nenhum medicamento cadastrado
+            </Type>
+            <Type variant="bodySmall" color="text-ink-500" className="text-center mb-6 max-w-[260px]">
+              Cadastre suas medicações contínuas ou temporárias para receber lembretes no horário certo.
+            </Type>
+            <Pressable
+              onPress={() => {
+                safeHaptics.impact();
+                setShowAddSheet(true);
+              }}
+              className="bg-[#00995D] px-6 py-3 rounded-full flex-row items-center gap-2 shadow-sm active:opacity-80"
+            >
+              <AppIcon name="add" size={18} color="#FFFFFF" />
+              <Text className="text-white font-bold text-sm">Adicionar Medicamento</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <Type variant="h3" weight="bold" className="mb-3 mt-2">{t('medications.todaySection', { defaultValue: 'Hoje' })}</Type>
+            {meds.map((med) => (
+              <MedicationCard key={med.id} med={med} onToggle={toggleMed} />
+            ))}
 
-        <Type variant="h3" weight="bold" className="mb-3 mt-6">{t('medications.allSection', { defaultValue: 'Todos os Medicamentos' })}</Type>
-        {meds.map((med, index) => (
-          <Animated.View key={`all-${med.id}`} entering={FadeInUp.delay(200 + index * 100)}>
-            <MedicationCard med={med} onToggle={toggleMed} />
-          </Animated.View>
-        ))}
+            <Type variant="h3" weight="bold" className="mb-3 mt-6">{t('medications.allSection', { defaultValue: 'Todos os Medicamentos' })}</Type>
+            {meds.map((med) => (
+              <MedicationCard key={`all-${med.id}`} med={med} onToggle={toggleMed} />
+            ))}
+          </>
+        )}
         
         <View className="h-28" />
       </ScrollView>
 
-      <Animated.View entering={SlideInDown.delay(300)} className="absolute bottom-8 right-6">
+      <View className="absolute bottom-8 right-6">
         <Pressable 
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            safeHaptics.impact();
             setShowAddSheet(true);
           }}
           className="bg-[#00995D] flex-row items-center px-6 py-4 rounded-full shadow-lg shadow-[#00995D]/30 active:opacity-80"
@@ -148,7 +170,7 @@ export default function MedicationsScreen() {
           <AppIcon name="add" size={22} color="#FFFFFF" />
           <Text className="text-white font-bold text-base ml-2">Adicionar Medicamento</Text>
         </Pressable>
-      </Animated.View>
+      </View>
 
       <AddMedicationSheet
         visible={showAddSheet}

@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { Type } from '@/src/components/ui/Type';
@@ -30,7 +31,7 @@ export default function ExamScannerScreen() {
 
   const startAnalysis = (uri?: string) => {
     if (uri) setSelectedUri(uri);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     setState('scanning');
     scanLine.value = withRepeat(withTiming(1, { duration: 1200 }), -1, true);
 
@@ -39,7 +40,7 @@ export default function ExamScannerScreen() {
     }, 1800);
 
     setTimeout(() => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
       router.replace('/exams/result');
     }, 3200);
   };
@@ -132,7 +133,7 @@ export default function ExamScannerScreen() {
                 onPress={handleGallery}
                 className="bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 py-4 rounded-2xl flex-row items-center justify-center gap-2 active:opacity-80 shadow-sm"
               >
-                <AppIcon name="image" size={20} color="#005C40" />
+                <AppIcon name="image" size={20} color="#00995D" />
                 <Type variant="body" weight="bold">Escolher da Galeria</Type>
               </Pressable>
 
@@ -140,7 +141,7 @@ export default function ExamScannerScreen() {
                 onPress={handleDocument}
                 className="bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 py-4 rounded-2xl flex-row items-center justify-center gap-2 active:opacity-80 shadow-sm"
               >
-                <AppIcon name="pdf" size={20} color="#005C40" />
+                <AppIcon name="pdf" size={20} color="#00995D" />
                 <Type variant="body" weight="bold">Importar PDF do Laboratório</Type>
               </Pressable>
             </View>

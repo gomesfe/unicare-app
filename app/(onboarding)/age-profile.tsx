@@ -1,137 +1,225 @@
-import React from 'react';
-import { View, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { View, TouchableOpacity, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  FadeInUp,
-} from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
+import { AppIcon } from '@/src/components/ui/AppIcon';
 import { DISPLAY_PROFILES, DisplayMode } from '@/src/theme/ageProfiles';
 import { useAppStore } from '@/src/theme/useAppStore';
 
 /**
  * Tela 4/14 — Preferência de Visualização & Acessibilidade (Módulo A)
- * Permite ao usuário escolher o estilo visual de densidade e tamanho de fonte de forma não-etarista e inclusiva.
+ * Permite ao usuário escolher o estilo visual de densidade e tamanho de fonte em tempo real.
  */
 export default function AgeProfileScreen() {
   const router = useRouter();
-  const ageGroup = useAppStore((s) => s.ageGroup);
+  const currentAgeGroup = useAppStore((s) => s.ageGroup) || 'balanced';
   const setAgeGroup = useAppStore((s) => s.setAgeGroup);
 
-  const handleContinue = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    router.push('/(onboarding)/anamnesis');
-  };
+  const [selectedMode, setSelectedMode] = useState<DisplayMode>(currentAgeGroup);
 
   const handleSelectGroup = (key: DisplayMode) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
+    setSelectedMode(key);
     setAgeGroup(key);
   };
 
+  const handleContinue = () => {
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
+    setAgeGroup(selectedMode);
+    router.push('/(onboarding)/anamnesis');
+  };
+
+  const activeProfile = DISPLAY_PROFILES[selectedMode] || DISPLAY_PROFILES.balanced;
+
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark px-6">
-      <View className="pt-6 pb-4">
-        <View className="bg-[#00995D]/10 dark:bg-slate-800 self-start px-3 py-1 rounded-full mb-2">
-          <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
-            CONFORTO VISUAL & ACESSIBILIDADE
-          </Type>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 32, flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Cabeçalho */}
+        <View className="pb-3">
+          <View className="bg-[#00995D]/10 dark:bg-slate-800 self-start px-3 py-1 rounded-full mb-2">
+            <Text className="text-[#00995D] dark:text-[#B1D34B] font-bold text-xs">
+              CONFORTO VISUAL & ACESSIBILIDADE
+            </Text>
+          </View>
+          <Text className="text-2xl font-bold text-ink-900 dark:text-white">
+            Como você prefere ver o app?
+          </Text>
+          <Text className="text-sm text-ink-500 mt-1">
+            Escolha o tamanho de texto e espaçamento. O aplicativo se ajusta instantaneamente à sua preferência.
+          </Text>
         </View>
-        <Type variant="h1" weight="bold">Como você prefere ver o app?</Type>
-        <Type variant="body" color="text-ink-500" className="mt-1.5">
-          Escolha o tamanho de texto e a densidade de tela que melhor se adapta à sua leitura. Você pode alterar a qualquer momento.
-        </Type>
-      </View>
 
-      <View className="gap-3.5 mt-2">
-        {(Object.keys(DISPLAY_PROFILES) as DisplayMode[]).map((key, i) => (
-          <DisplayModeCard
-            key={key}
-            mode={key}
-            selected={ageGroup === key}
-            onPress={() => handleSelectGroup(key)}
-            index={i}
+        {/* PRÉVIA EM TEMPO REAL */}
+        <View className="mb-4">
+          <View className="flex-row items-center justify-between mb-1.5 px-1">
+            <Text className="text-xs font-bold text-ink-500 uppercase tracking-wider">
+              PRÉVIA INTERATIVA
+            </Text>
+            <View className="bg-[#00995D]/15 dark:bg-[#00995D]/25 px-2.5 py-0.5 rounded-full">
+              <Text className="text-xs font-bold text-[#00995D] dark:text-[#B1D34B]">
+                {activeProfile.label} · Escala {Math.round(activeProfile.fontScale * 100)}%
+              </Text>
+            </View>
+          </View>
+
+          {/* Cartão de Demonstração em Tempo Real */}
+          <View
+            className="bg-white dark:bg-cardDark border-2 border-[#00995D]/40 shadow-sm"
+            style={{
+              borderRadius: Math.round(activeProfile.cornerRadius),
+              padding: Math.round(16 * activeProfile.spacingScale),
+            }}
+          >
+            <View className="flex-row items-center gap-2.5 mb-2">
+              <View
+                className="rounded-full bg-[#00995D]/15 items-center justify-center"
+                style={{
+                  width: Math.round(32 * activeProfile.spacingScale),
+                  height: Math.round(32 * activeProfile.spacingScale),
+                }}
+              >
+                <AppIcon name="document" size={Math.round(16 * activeProfile.fontScale)} color="#00995D" />
+              </View>
+              <View className="flex-1">
+                <Text
+                  className="font-bold text-ink-900 dark:text-white"
+                  style={{ fontSize: Math.round(16 * activeProfile.fontScale) }}
+                >
+                  Hemograma Completo · IA
+                </Text>
+                <Text
+                  className="text-ink-500"
+                  style={{ fontSize: Math.round(12 * activeProfile.fontScale) }}
+                >
+                  Exame de sangue recente
+                </Text>
+              </View>
+            </View>
+
+            <Text
+              className="text-ink-700 dark:text-ink-300 mb-3"
+              style={{
+                fontSize: Math.round(14 * activeProfile.fontScale),
+                lineHeight: Math.round(20 * activeProfile.fontScale),
+              }}
+            >
+              Plaquetas e leucócitos dentro das faixas clínicas ideais de referência.
+            </Text>
+
+            <View className="flex-row items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800">
+              <View className="flex-row items-center gap-1.5">
+                <AppIcon name="score" size={Math.round(14 * activeProfile.fontScale)} color="#00995D" />
+                <Text
+                  className="font-bold text-[#00995D] dark:text-[#B1D34B]"
+                  style={{ fontSize: Math.round(13 * activeProfile.fontScale) }}
+                >
+                  Score: 94/100 · Excelente
+                </Text>
+              </View>
+
+              <View
+                className="bg-[#00995D] px-4 items-center justify-center rounded-xl"
+                style={{ height: Math.max(36, Math.round(activeProfile.touchTarget * 0.7)) }}
+              >
+                <Text
+                  className="text-white font-bold"
+                  style={{ fontSize: Math.round(13 * activeProfile.fontScale) }}
+                >
+                  Ver Laudo
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Opções de Seleção */}
+        <View className="gap-3 mb-4">
+          {(Object.keys(DISPLAY_PROFILES) as DisplayMode[]).map((key) => {
+            const prof = DISPLAY_PROFILES[key];
+            const isSelected = selectedMode === key;
+
+            return (
+              <TouchableOpacity
+                key={key}
+                activeOpacity={0.7}
+                onPress={() => handleSelectGroup(key)}
+                className={`p-4 flex-row items-center border-2 ${
+                  isSelected
+                    ? 'border-[#00995D] bg-[#00995D]/5 dark:bg-[#00995D]/10 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark'
+                }`}
+                style={{ borderRadius: Math.round(prof.cornerRadius) }}
+              >
+                {/* Visual Density Badge */}
+                <View
+                  className="items-center justify-center mr-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm"
+                  style={{
+                    width: 58,
+                    height: 58,
+                    padding: Math.round(6 * prof.spacingScale),
+                  }}
+                >
+                  <Text
+                    className="font-bold text-center text-[#00995D] dark:text-[#B1D34B]"
+                    style={{ fontSize: Math.round(14 * prof.fontScale) }}
+                  >
+                    Aa
+                  </Text>
+                  <Text
+                    className="text-ink-400 text-center font-medium"
+                    style={{ fontSize: Math.round(10 * prof.fontScale) }}
+                  >
+                    {Math.round(prof.fontScale * 100)}%
+                  </Text>
+                </View>
+
+                <View className="flex-1 pr-2">
+                  <Text
+                    className="font-bold text-ink-900 dark:text-white"
+                    style={{ fontSize: Math.round(16 * (isSelected ? prof.fontScale : 1)) }}
+                  >
+                    {prof.label}
+                  </Text>
+                  <Text
+                    className="text-ink-500 mt-0.5"
+                    style={{ fontSize: Math.round(12 * (isSelected ? prof.fontScale : 1)) }}
+                  >
+                    {prof.subtitle}
+                  </Text>
+                </View>
+
+                {/* Radio Indicator */}
+                <View
+                  className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
+                    isSelected
+                      ? 'border-[#00995D] bg-[#00995D]'
+                      : 'border-slate-300 dark:border-slate-600'
+                  }`}
+                >
+                  {isSelected && <View className="w-2.5 h-2.5 bg-white rounded-full" />}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Botão de Avançar */}
+        <View className="mt-auto pt-4">
+          <Button
+            label="Continuar para Anamnese"
+            onPress={handleContinue}
           />
-        ))}
-      </View>
-
-      <View className="mt-auto pb-8 pt-4">
-        <Button label="Continuar para Anamnese" onPress={handleContinue} />
-      </View>
+        </View>
+      </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function DisplayModeCard({
-  mode,
-  selected,
-  onPress,
-  index,
-}: {
-  mode: DisplayMode;
-  selected: boolean;
-  onPress: () => void;
-  index: number;
-}) {
-  const profile = DISPLAY_PROFILES[mode];
-  const scale = useSharedValue(1);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
-  return (
-    <Animated.View entering={FadeInUp.delay(index * 90).duration(360)}>
-      <Animated.View style={animStyle}>
-        <Pressable
-          onPressIn={() => (scale.value = withSpring(0.98))}
-          onPressOut={() => (scale.value = withSpring(1))}
-          onPress={onPress}
-          className={`rounded-3xl border-2 p-4 flex-row items-center ${
-            selected
-              ? 'border-[#00995D] bg-white dark:bg-cardDark shadow-md shadow-black/5'
-              : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark'
-          }`}
-        >
-          {/* Preview miniatura da densidade visual resultante */}
-          <View
-            className="bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 items-center justify-center mr-4 shadow-sm"
-            style={{ width: 76, height: 76, padding: 8 * profile.spacingScale }}
-          >
-            <View
-              className="bg-[#00995D] rounded-full mb-2"
-              style={{ width: 28 * profile.fontScale, height: 5 * profile.fontScale }}
-            />
-            <View
-              className="bg-slate-300 dark:bg-slate-600 rounded-full mb-1.5 w-full"
-              style={{ height: 4 * profile.fontScale }}
-            />
-            <View
-              className="bg-slate-300 dark:bg-slate-600 rounded-full w-2/3"
-              style={{ height: 4 * profile.fontScale }}
-            />
-          </View>
-
-          <View className="flex-1">
-            <Type variant="h3" weight="bold">{profile.label}</Type>
-            <Type variant="caption" color="text-ink-500" className="mt-0.5">
-              {profile.subtitle}
-            </Type>
-          </View>
-
-          <View
-            className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
-              selected ? 'border-[#00995D] bg-[#00995D]' : 'border-slate-300 dark:border-slate-600'
-            }`}
-          >
-            {selected && <View className="w-2.5 h-2.5 bg-white rounded-full" />}
-          </View>
-        </Pressable>
-      </Animated.View>
-    </Animated.View>
   );
 }

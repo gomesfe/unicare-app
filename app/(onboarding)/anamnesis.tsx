@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
-import { View, ScrollView, Pressable, TextInput } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
   FadeInRight,
-  FadeOutLeft,
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon } from '@/src/components/ui/AppIcon';
@@ -51,17 +51,19 @@ const CHRONIC_OPTIONS = [
 export default function AnamnesisScreen() {
   const router = useRouter();
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
+  const user = useAppStore((s) => s.user);
+  const setUser = useAppStore((s) => s.setUser);
   const [step, setStep] = useState(0);
 
   // Form State
-  const [fullName, setFullName] = useState('Maria Clara Souza');
-  const [birthDate, setBirthDate] = useState('15/04/1992');
-  const [height, setHeight] = useState('168');
-  const [weight, setWeight] = useState('64');
+  const [fullName, setFullName] = useState(user?.name || '');
+  const [birthDate, setBirthDate] = useState('');
+  const [height, setHeight] = useState('');
+  const [weight, setWeight] = useState('');
 
-  const [gender, setGender] = useState('Mulher cisgênero');
+  const [gender, setGender] = useState('');
 
-  const [chronicConditions, setChronicConditions] = useState<string[]>(['Nenhuma condição diagnosticada']);
+  const [chronicConditions, setChronicConditions] = useState<string[]>([]);
   const [customCondition, setCustomCondition] = useState('');
 
   const [hasMedications, setHasMedications] = useState<'sim' | 'nao'>('nao');
@@ -69,43 +71,56 @@ export default function AnamnesisScreen() {
   const [hasAllergies, setHasAllergies] = useState<'sim' | 'nao'>('nao');
   const [allergiesText, setAllergiesText] = useState('');
 
-  const [sleepHours, setSleepHours] = useState('7');
-  const [physicalActivity, setPhysicalActivity] = useState('1-2x por semana');
-  const [smoking, setSmoking] = useState('Nunca fumei');
+  const [sleepHours, setSleepHours] = useState('');
+  const [physicalActivity, setPhysicalActivity] = useState('');
+  const [smoking, setSmoking] = useState('');
   const [familyHistory, setFamilyHistory] = useState('');
 
   const progress = useSharedValue(1 / STEPS.length);
 
+  const formatBirthDate = (text: string) => {
+    const raw = text.replace(/\D/g, '').slice(0, 8);
+    if (raw.length <= 2) return raw;
+    if (raw.length <= 4) return `${raw.slice(0, 2)}/${raw.slice(2)}`;
+    return `${raw.slice(0, 2)}/${raw.slice(2, 4)}/${raw.slice(4)}`;
+  };
+
   const handleFinish = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+    if (fullName.trim()) {
+      setUser({
+        name: fullName.trim(),
+        firstName: fullName.trim().split(' ')[0],
+      });
+    }
     completeOnboarding();
     router.replace('/(tabs)/home');
   };
 
   const goNext = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     if (step < STEPS.length - 1) {
       const next = step + 1;
       setStep(next);
-      progress.value = withTiming((next + 1) / STEPS.length, { duration: 300 });
+      progress.value = withTiming((next + 1) / STEPS.length, { duration: 250 });
     } else {
       handleFinish();
     }
   };
 
   const goBack = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     if (step > 0) {
       const prev = step - 1;
       setStep(prev);
-      progress.value = withTiming((prev + 1) / STEPS.length, { duration: 300 });
+      progress.value = withTiming((prev + 1) / STEPS.length, { duration: 250 });
     } else {
       router.back();
     }
   };
 
   const toggleCondition = (c: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     if (c === 'Nenhuma condição diagnosticada') {
       setChronicConditions(['Nenhuma condição diagnosticada']);
       return;
@@ -127,10 +142,10 @@ export default function AnamnesisScreen() {
       {/* Top Header & Progress */}
       <View className="px-6 pt-3 pb-2">
         <View className="flex-row justify-between items-center mb-3">
-          <Pressable onPress={goBack} className="flex-row items-center gap-1 p-1">
+          <TouchableOpacity activeOpacity={0.7} onPress={goBack} className="flex-row items-center gap-1 p-1">
             <AppIcon name="arrow-back" size={18} color="#005C40" />
             <Type color="text-[#005C40]" weight="bold">Voltar</Type>
-          </Pressable>
+          </TouchableOpacity>
           <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
             {STEPS[step]} ({step + 1}/{STEPS.length})
           </Type>
@@ -141,22 +156,27 @@ export default function AnamnesisScreen() {
       </View>
 
       {/* Main Form Content */}
-      <ScrollView contentContainerClassName="px-6 pt-4 pb-8 flex-grow" showsVerticalScrollIndicator={false}>
-        <Animated.View key={step} entering={FadeInRight.duration(280)} exiting={FadeOutLeft.duration(200)}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Animated.View key={step} entering={FadeInRight.duration(220)}>
           {/* STEP 1: DADOS BÁSICOS & FÍSICOS */}
           {step === 0 && (
             <StepShell
               title="Dados básicos de saúde"
               subtitle="Essas informações são usadas para calcular corretamente suas faixas de referência clínica."
             >
-              <FormInput label="Nome completo *" value={fullName} onChangeText={setFullName} placeholder="Seu nome" />
-              <FormInput label="Data de nascimento *" value={birthDate} onChangeText={setBirthDate} placeholder="DD/MM/AAAA" keyboardType="numeric" />
+              <FormInput label="Nome completo *" value={fullName} onChangeText={setFullName} placeholder="Seu nome completo" />
+              <FormInput label="Data de nascimento *" value={birthDate} onChangeText={(t) => setBirthDate(formatBirthDate(t))} placeholder="DD/MM/AAAA" keyboardType="numeric" maxLength={10} />
               <View className="flex-row gap-3">
                 <View className="flex-1">
-                  <FormInput label="Altura (cm) *" value={height} onChangeText={setHeight} placeholder="170" keyboardType="numeric" />
+                  <FormInput label="Altura (cm) *" value={height} onChangeText={setHeight} placeholder="170" keyboardType="numeric" maxLength={3} />
                 </View>
                 <View className="flex-1">
-                  <FormInput label="Peso (kg) *" value={weight} onChangeText={setWeight} placeholder="70" keyboardType="numeric" />
+                  <FormInput label="Peso (kg) *" value={weight} onChangeText={setWeight} placeholder="70" keyboardType="numeric" maxLength={3} />
                 </View>
               </View>
             </StepShell>
@@ -175,7 +195,7 @@ export default function AnamnesisScreen() {
                     label={opt}
                     selected={gender === opt}
                     onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      safeHaptics.impact();
                       setGender(opt);
                     }}
                   />
@@ -297,30 +317,43 @@ function FormInput({
   multiline,
   ...props
 }: { label: string; multiline?: boolean } & React.ComponentProps<typeof TextInput>) {
+  const inputRef = useRef<TextInput>(null);
+
   return (
     <View>
       <Type variant="bodySmall" weight="medium" color="text-ink-700 dark:text-ink-300" className="mb-1.5">
         {label}
       </Type>
-      <TextInput
-        placeholderTextColor="#9AA2A9"
-        multiline={multiline}
-        className="border border-slate-200 dark:border-slate-700 rounded-2xl px-4 text-ink-900 dark:text-white bg-white dark:bg-cardDark"
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => inputRef.current?.focus()}
+        className="border border-slate-200 dark:border-slate-700 rounded-2xl px-4 bg-white dark:bg-cardDark"
         style={{
           minHeight: multiline ? 80 : 52,
-          fontSize: 15,
-          textAlignVertical: multiline ? 'top' : 'center',
-          paddingVertical: multiline ? 12 : 0,
+          justifyContent: multiline ? 'flex-start' : 'center',
         }}
-        {...props}
-      />
+      >
+        <TextInput
+          ref={inputRef}
+          placeholderTextColor="#9AA2A9"
+          multiline={multiline}
+          className="text-ink-900 dark:text-white"
+          style={{
+            fontSize: 15,
+            paddingVertical: multiline ? 12 : 8,
+            height: multiline ? undefined : 48,
+          }}
+          {...props}
+        />
+      </TouchableOpacity>
     </View>
   );
 }
 
 function SelectCard({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.7}
       onPress={onPress}
       className={`p-4 rounded-2xl border-2 flex-row items-center justify-between ${
         selected
@@ -336,13 +369,14 @@ function SelectCard({ label, selected, onPress }: { label: string; selected: boo
       >
         {selected && <View className="w-2 h-2 bg-white rounded-full" />}
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.7}
       onPress={onPress}
       className={`px-4 py-2.5 rounded-full border ${
         active
@@ -357,6 +391,6 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
       >
         {label}
       </Type>
-    </Pressable>
+    </TouchableOpacity>
   );
 }

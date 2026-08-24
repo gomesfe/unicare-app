@@ -5,10 +5,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FlipInEasyY } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { useAppStore } from '@/src/theme/useAppStore';
 
 const NETWORK = [
   { name: 'Hospital Unimed Central', type: 'Pronto-Socorro & Internação 24h', distance: '1.2 km', phone: '(11) 3456-7890' },
@@ -22,18 +24,22 @@ const NETWORK = [
  */
 export default function CardTelemedicineScreen() {
   const router = useRouter();
+  const user = useAppStore((s) => s.user);
   const [revealed, setRevealed] = useState(false);
   const [inCall, setInCall] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
 
+  const holderName = user?.name || 'BENEFICIÁRIO UNIMED';
+  const cardNumber = user?.unimedCardNumber || '0 054 8291 002399 0';
+
   const toggleReveal = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setRevealed((r) => !r);
   };
 
   const startCall = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     setInCall(true);
   };
 
@@ -66,14 +72,14 @@ export default function CardTelemedicineScreen() {
 
             <View className="mt-5">
               <Type variant="caption" color="text-white/70">Titular</Type>
-              <Type variant="h3" weight="bold" color="text-white">Maria Clara Souza</Type>
+              <Type variant="h3" weight="bold" color="text-white">{holderName}</Type>
             </View>
 
             <View className="flex-row justify-between mt-4">
               <View>
                 <Type variant="caption" color="text-white/70">Nº da carteirinha</Type>
                 <Type variant="body" weight="semibold" color="text-white">
-                  {revealed ? '0 839 2049 829104 2' : '•••• •••• •••• 8291'}
+                  {revealed ? cardNumber : '•••• •••• •••• 8291'}
                 </Type>
               </View>
               <View>
@@ -93,7 +99,7 @@ export default function CardTelemedicineScreen() {
             label="Adicionar à Apple / Google Wallet"
             variant="secondary"
             onPress={() => {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
               Alert.alert('Carteira Digital', 'Carteirinha Unimed adicionada com sucesso à sua carteira digital!');
             }}
           />
@@ -117,7 +123,7 @@ export default function CardTelemedicineScreen() {
           </Card>
         </Pressable>
 
-        <Card delay={40} className="mb-6">
+        <Card delay={0} className="mb-6">
           <Type weight="semibold" className="mb-1">Próxima consulta agendada</Type>
           <Type variant="bodySmall" color="text-ink-500" className="mb-3">
             Dra. Ana Ferreira · Cardiologia · Amanhã às 14h30
@@ -131,15 +137,15 @@ export default function CardTelemedicineScreen() {
 
         {/* Rede Credenciada */}
         <Type variant="h3" weight="bold" className="mb-3">Rede credenciada próxima</Type>
-        {NETWORK.map((n, i) => (
+        {NETWORK.map((n) => (
           <Pressable
             key={n.name}
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              safeHaptics.impact();
               Alert.alert(n.name, `${n.type}\nEndereço e Contato: ${n.phone}`);
             }}
           >
-            <Card delay={i * 50} className="flex-row items-center justify-between mb-2.5">
+            <Card delay={0} className="flex-row items-center justify-between mb-2.5">
               <View className="flex-1 pr-2">
                 <Type weight="medium">{n.name}</Type>
                 <Type variant="caption" color="text-ink-500">{n.type}</Type>
@@ -176,7 +182,7 @@ export default function CardTelemedicineScreen() {
             <Type variant="h2" weight="bold" color="text-white">Dra. Ana Ferreira</Type>
             <Type variant="body" color="text-ink-300">CRM 148920-SP · Clínica Geral</Type>
             <Type variant="caption" color="text-brand-400" className="mt-2 text-center px-4">
-              "Olá, Maria Clara! Estou revisando seus exames traduzidos pela IA..."
+              {`"Olá${user?.firstName ? `, ${user.firstName}` : ''}! Estou revisando seus exames e pronto para orientar seu cuidado."`}
             </Type>
           </View>
 
@@ -193,7 +199,7 @@ export default function CardTelemedicineScreen() {
           <View className="flex-row justify-center items-center gap-6 pb-6">
             <Pressable
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                safeHaptics.impact();
                 setMicMuted((m) => !m);
               }}
               className={`w-14 h-14 rounded-full items-center justify-center ${
@@ -205,7 +211,7 @@ export default function CardTelemedicineScreen() {
 
             <Pressable
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                safeHaptics.impact();
                 setCameraOff((c) => !c);
               }}
               className={`w-14 h-14 rounded-full items-center justify-center ${
@@ -217,7 +223,7 @@ export default function CardTelemedicineScreen() {
 
             <Pressable
               onPress={() => {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
                 setInCall(false);
               }}
               className="w-16 h-16 rounded-full bg-danger-500 items-center justify-center shadow-lg"

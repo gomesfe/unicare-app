@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Pressable, Platform } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
@@ -15,6 +15,7 @@ import Animated, {
   FadeOut,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { WidgetItem, WidgetSize, GridMetrics } from './types';
 import { getWidgetDimensions, calculateSnapSize } from './gridMetrics';
 import { CardTint } from '../ui/Card';
@@ -126,14 +127,9 @@ export const ModularWidgetCard: React.FC<ModularWidgetCardProps> = ({
   }, [isEditMode, index]);
 
   const triggerHaptic = (type: 'medium' | 'heavy' | 'selection') => {
-    if (Platform.OS === 'web') return;
-    try {
-      if (type === 'heavy') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      else if (type === 'medium') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      else Haptics.selectionAsync();
-    } catch {
-      // Silently ignore if haptics unavailable
-    }
+    if (type === 'heavy') safeHaptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
+    else if (type === 'medium') safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
+    else safeHaptics.selection();
   };
 
   // 1. Long Press Gesture para ativar o Edit Mode

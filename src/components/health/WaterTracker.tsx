@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { useTranslation } from 'react-i18next';
 
 export interface WaterTrackerProps {
@@ -36,7 +36,7 @@ const Drop: React.FC<{
     <AnimatedPressable
       entering={FadeIn.delay(index * 50)}
       onPress={() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        safeHaptics.impact();
         onPress();
       }}
       className={`rounded-xl p-2 items-center justify-center ${

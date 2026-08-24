@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Svg, Polyline, Circle, Line, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
@@ -37,7 +37,19 @@ export default function HealthScoreScreen() {
   const router = useRouter();
   const [period, setPeriod] = useState('7 dias');
 
-  const currentData = HISTORY_MAP[period] || HISTORY_MAP['7 dias'];
+  const currentData = useMemo(() => {
+    return HISTORY_MAP[period] || HISTORY_MAP['7 dias'];
+  }, [period]);
+
+  const averageScore = useMemo(() => {
+    if (!currentData || currentData.length === 0) return 82;
+    return Math.round(currentData.reduce((a, b) => a + b, 0) / currentData.length);
+  }, [currentData]);
+
+  const handlePeriodChange = (p: string) => {
+    safeHaptics.impact();
+    setPeriod(p);
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
@@ -78,10 +90,7 @@ export default function HealthScoreScreen() {
           {PERIODS.map((p) => (
             <Pressable
               key={p}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setPeriod(p);
-              }}
+              onPress={() => handlePeriodChange(p)}
               className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
                 period === p
                   ? 'bg-white dark:bg-slate-800 shadow-sm'
@@ -100,11 +109,11 @@ export default function HealthScoreScreen() {
         </View>
 
         {/* Gráfico de Linha em SVG */}
-        <Card delay={80} className="mb-5 rounded-3xl p-4">
+        <Card delay={0} className="mb-5 rounded-3xl p-4">
           <View className="flex-row justify-between items-center mb-3">
             <Type variant="caption" weight="bold" color="text-ink-500">EVOLUÇÃO DO SCORE</Type>
             <Type variant="caption" color="text-brand-600 dark:text-brand-300" weight="semibold">
-              Média: {Math.round(currentData.reduce((a, b) => a + b, 0) / currentData.length)} pts
+              Média: {averageScore} pts
             </Type>
           </View>
           <LineChart data={currentData} />
@@ -113,7 +122,7 @@ export default function HealthScoreScreen() {
         {/* Fatores Positivos e de Atenção */}
         <Type variant="h3" weight="bold" className="mb-3">Fatores que impactam seu score</Type>
 
-        <Card delay={120} className="mb-3 rounded-3xl" elevated={false}>
+        <Card delay={0} className="mb-3 rounded-3xl" elevated={false}>
           <View className="flex-row items-center gap-2 mb-2">
             <AppIcon name="check" size={16} color="#00995D" />
             <Type variant="bodySmall" weight="bold" color="text-[#00995D] dark:text-[#B1D34B]">
@@ -136,7 +145,7 @@ export default function HealthScoreScreen() {
           ))}
         </Card>
 
-        <Card delay={160} className="mb-5 rounded-3xl" elevated={false}>
+        <Card delay={0} className="mb-5 rounded-3xl" elevated={false}>
           <View className="flex-row items-center gap-2 mb-2">
             <AppIcon name="warning" size={16} color="#EF4444" />
             <Type variant="bodySmall" weight="bold" color="text-danger-500">
@@ -161,7 +170,7 @@ export default function HealthScoreScreen() {
 
         {/* Metas da Semana */}
         <Type variant="h3" weight="bold" className="mb-3">Metas da semana</Type>
-        <Card delay={200} className="mb-3 rounded-3xl">
+        <Card delay={0} className="mb-3 rounded-3xl">
           <View className="flex-row justify-between mb-2">
             <Type variant="bodySmall" weight="bold">Dormir 7h+ por noite</Type>
             <Type variant="caption" color="text-brand-600 dark:text-brand-300" weight="bold">5 de 7 dias</Type>
@@ -184,26 +193,35 @@ export default function HealthScoreScreen() {
 
 function LineChart({ data }: { data: number[] }) {
   const W = 320, H = 130, PAD = 16;
-  const min = Math.min(...data) - 4, max = Math.max(...data) + 4;
-  const points = data.map((v, i) => {
-    const x = PAD + (i / (data.length - 1)) * (W - PAD * 2);
-    const y = H - PAD - ((v - min) / (max - min || 1)) * (H - PAD * 2);
-    return `${x},${y}`;
-  });
+  const safeData = data && data.length > 0 ? data : [70, 75, 80];
+  const min = Math.min(...safeData) - 4;
+  const max = Math.max(...safeData) + 4;
+  const range = max - min || 1;
+  const divisor = Math.max(1, safeData.length - 1);
+
+  const points = useMemo(() => {
+    return safeData.map((v, i) => {
+      const x = PAD + (i / divisor) * (W - PAD * 2);
+      const y = H - PAD - ((v - min) / range) * (H - PAD * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+  }, [safeData, divisor, min, range]);
+
+  const pointsString = useMemo(() => points.join(' '), [points]);
 
   return (
     <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
       <Defs>
-        <SvgGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0%" stopColor="#00995D" stopOpacity="0.8" />
+        <SvgGradient id="scoreGradLine" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0%" stopColor="#00995D" stopOpacity="0.85" />
           <Stop offset="100%" stopColor="#B1D34B" stopOpacity="1" />
         </SvgGradient>
       </Defs>
       <Line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#E2E8F0" strokeWidth={1} strokeDasharray="4,4" />
       <Polyline
-        points={points.join(' ')}
+        points={pointsString}
         fill="none"
-        stroke="url(#scoreGrad)"
+        stroke="url(#scoreGradLine)"
         strokeWidth={3.5}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -213,7 +231,7 @@ function LineChart({ data }: { data: number[] }) {
         const isLast = i === points.length - 1;
         return (
           <Circle
-            key={i}
+            key={`pt-${i}-${x}-${y}`}
             cx={x}
             cy={y}
             r={isLast ? 6 : 4}

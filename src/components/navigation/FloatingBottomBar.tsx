@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { useTranslation } from 'react-i18next';
 
 import { AppIcon, IconName } from '../ui/AppIcon';
@@ -43,7 +44,7 @@ const TabButton: React.FC<{
   return (
     <Pressable
       onPress={() => {
-        Haptics.selectionAsync();
+        safeHaptics.selection();
         onPress();
       }}
       className="items-center px-3 py-1"
@@ -86,7 +87,7 @@ const CenterButton: React.FC<{ onPress: () => void }> = ({ onPress }) => {
     <View className="-mt-8 mx-2">
       <Pressable
         onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
           onPress();
         }}
         onPressIn={handlePressIn}

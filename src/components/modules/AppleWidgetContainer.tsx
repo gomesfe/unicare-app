@@ -9,6 +9,7 @@ import Animated, {
   cancelAnimation,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { ModuleSize } from '@/src/types/dashboard';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
 
@@ -81,7 +82,7 @@ export const AppleWidgetContainer: React.FC<AppleWidgetContainerProps> = ({
           {/* Resize Button */}
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              safeHaptics.impact();
               onResize();
             }}
             className="px-1.5 py-0.5 bg-white/20 rounded-md"
@@ -94,7 +95,7 @@ export const AppleWidgetContainer: React.FC<AppleWidgetContainerProps> = ({
           {/* Move Up */}
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              safeHaptics.impact();
               onMoveUp();
             }}
             className="p-1 bg-white/20 rounded-md"
@@ -105,7 +106,7 @@ export const AppleWidgetContainer: React.FC<AppleWidgetContainerProps> = ({
           {/* Move Down */}
           <Pressable
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              safeHaptics.impact();
               onMoveDown();
             }}
             className="p-1 bg-white/20 rounded-md"
@@ -116,7 +117,7 @@ export const AppleWidgetContainer: React.FC<AppleWidgetContainerProps> = ({
           {/* Remove Widget */}
           <Pressable
             onPress={() => {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+              safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
               onRemove();
             }}
             className="p-1 bg-red-500 rounded-full ml-1"

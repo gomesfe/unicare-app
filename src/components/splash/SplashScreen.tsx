@@ -12,7 +12,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { StyleSheet, Dimensions, View, StatusBar } from 'react-native';
+import { StyleSheet, Dimensions, View, StatusBar, Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -43,10 +43,10 @@ const { width: SCREEN_W } = Dimensions.get('window');
 const LOGO_W = Math.min(340, SCREEN_W * 0.76);
 const LOGO_H = LOGO_W * (560 / 960); // mantém proporção original do .ai (960x560)
 
-const LETTER_STAGGER_MS = 85;
-const LETTER_DURATION_MS = 340;
-const BG_DURATION_MS = 450;
-const ICON_DELAY_AFTER_LETTERS_MS = 180;
+const LETTER_STAGGER_MS = 55;
+const LETTER_DURATION_MS = 300;
+const BG_DURATION_MS = 350;
+const ICON_DELAY_AFTER_LETTERS_MS = 50;
 
 type Props = {
   onFinish?: () => void;
@@ -62,7 +62,23 @@ export default function SplashScreen({ onFinish }: Props) {
   const iconOpacity = useSharedValue(0);
   const iconScale = useSharedValue(0.25);
 
+  const finishedRef = React.useRef(false);
+
+  const triggerFinish = React.useCallback(() => {
+    if (!finishedRef.current) {
+      finishedRef.current = true;
+      if (onFinish) {
+        onFinish();
+      }
+    }
+  }, [onFinish]);
+
   useEffect(() => {
+    // Safety fallback timeout to ensure screen transitions at a pleasant medium duration (~1.6s)
+    const timeout = setTimeout(() => {
+      triggerFinish();
+    }, 1650);
+
     bgOpacity.value = withTiming(1, {
       duration: BG_DURATION_MS,
       easing: Easing.out(Easing.quad),
@@ -88,15 +104,20 @@ export default function SplashScreen({ onFinish }: Props) {
     iconScale.value = withDelay(
       iconDelay,
       withSequence(
-        withSpring(1.15, { damping: 6, stiffness: 180 }),
-        withSpring(1, { damping: 12, stiffness: 160 }, (finished) => {
-          if (finished && onFinish) {
-            runOnJS(onFinish)();
+        withSpring(1.15, { damping: 10, stiffness: 200 }),
+        withSpring(1, { damping: 14, stiffness: 180 }, (finished) => {
+          if (finished) {
+            // Pequeno hold agradável de 400ms para contemplar a marca antes de avançar
+            setTimeout(() => {
+              runOnJS(triggerFinish)();
+            }, 400);
           }
         })
       )
     );
-  }, []);
+
+    return () => clearTimeout(timeout);
+  }, [triggerFinish]);
 
   const bgStyle = useAnimatedStyle(() => ({
     opacity: bgOpacity.value,
@@ -104,7 +125,7 @@ export default function SplashScreen({ onFinish }: Props) {
   }));
 
   return (
-    <View style={styles.container}>
+    <Pressable style={styles.container} onPress={triggerFinish}>
       <StatusBar barStyle="light-content" backgroundColor={BRAND_GREEN} translucent />
       <Animated.View style={[styles.logoWrapper, bgStyle]}>
         <Svg width={LOGO_W} height={LOGO_H} viewBox={LOGO_VIEWBOX} style={styles.svg}>
@@ -127,7 +148,7 @@ export default function SplashScreen({ onFinish }: Props) {
           />
         </Svg>
       </Animated.View>
-    </View>
+    </Pressable>
   );
 }
 

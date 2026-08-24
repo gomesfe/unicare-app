@@ -16,7 +16,19 @@ export interface ConsentState {
   termsVersion: string;
 }
 
+export interface UserData {
+  name?: string;
+  firstName?: string;
+  email?: string;
+  cpf?: string;
+  unimedCardNumber?: string;
+  planName?: string;
+}
+
 export interface AppState {
+  user: UserData | null;
+  setUser: (u: Partial<UserData> | null) => void;
+
   ageGroup: DisplayMode; // Modo de visualização selecionado
   setAgeGroup: (g: DisplayMode) => void;
   profile: DisplayProfile;
@@ -36,16 +48,36 @@ export interface AppState {
 }
 
 export const useAppStore = create<AppState>((set) => ({
+  user: null,
+  setUser: (u) => set((s) => ({ user: u === null ? null : { ...s.user, ...u } })),
+
   ageGroup: "balanced",
   profile: DISPLAY_PROFILES["balanced"],
-  setAgeGroup: (g) => set({ ageGroup: g, profile: DISPLAY_PROFILES[g] || DISPLAY_PROFILES["balanced"] }),
+  setAgeGroup: (g) => {
+    const validMode: DisplayMode = (g && g in DISPLAY_PROFILES) ? g : "balanced";
+    const newProfile = DISPLAY_PROFILES[validMode];
+    if (!newProfile || typeof newProfile.fontScale !== 'number' || isNaN(newProfile.fontScale)) {
+      // Defensive fallback — never allow undefined/NaN profile
+      set({
+        ageGroup: 'balanced',
+        profile: DISPLAY_PROFILES['balanced'],
+        fontOverride: null,
+      });
+      return;
+    }
+    set({
+      ageGroup: validMode,
+      profile: newProfile,
+      fontOverride: null,
+    });
+  },
 
   darkMode: false,
   toggleDarkMode: () => set((s) => ({ darkMode: !s.darkMode })),
   setDarkMode: (v) => set({ darkMode: v }),
 
   fontOverride: null,
-  setFontOverride: (v) => set({ fontOverride: v }),
+  setFontOverride: (v) => set({ fontOverride: typeof v === 'number' && !isNaN(v) ? v : null }),
 
   consent: {
     termsAndPrivacy: false,
@@ -66,6 +98,7 @@ export const useAppStore = create<AppState>((set) => ({
 
 export const useEffectiveFontScale = () => {
   const fontOverride = useAppStore((s) => s.fontOverride);
-  const profile = useAppStore((s) => s.profile);
-  return fontOverride ?? (profile?.fontScale ?? 1);
+  const fontScale = useAppStore((s) => s.profile?.fontScale);
+  const effective = fontOverride ?? fontScale ?? 1.0;
+  return typeof effective === 'number' && !isNaN(effective) && effective > 0 ? effective : 1.0;
 };

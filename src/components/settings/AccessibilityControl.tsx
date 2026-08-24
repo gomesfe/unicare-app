@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/src/contexts/ThemeContext';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 export default function AccessibilityControl() {
   const { t } = useTranslation();
@@ -16,12 +16,12 @@ export default function AccessibilityControl() {
   ];
 
   const handleFontSelect = (scale: number) => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     setFontSizeScale(scale);
   };
 
   const toggleHighContrastSwitch = (value: boolean) => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     setIsHighContrast(value);
   };
 

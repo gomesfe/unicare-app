@@ -3,6 +3,7 @@ import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card, CardTint } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
@@ -42,20 +43,20 @@ export default function ChallengesScreen() {
 
   const handleRedeem = (reward: typeof INITIAL_REWARDS[0]) => {
     if (points >= reward.cost) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
       setPoints((p) => p - reward.cost);
       Alert.alert(
         'Recompensa Resgatada!',
         `Você resgatou "${reward.title}".\n\nSeu cupom: ${reward.coupon}\nApresente na rede credenciada parceira.`
       );
     } else {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
       Alert.alert('Pontos Insuficientes', `Você precisa de ${reward.cost} UniPoints para este resgate.`);
     }
   };
 
   const advanceChallenge = (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setChallenges((prev) =>
       prev.map((c) => {
         if (c.id === id) {
@@ -90,9 +91,9 @@ export default function ChallengesScreen() {
         {/* Carrossel de Desafios em Cards Pastéis */}
         <Type variant="h3" weight="bold" className="mb-3">Desafios Ativos</Type>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3 pb-2">
-          {challenges.map((c, i) => (
+          {challenges.map((c) => (
             <Pressable key={c.id} onPress={() => advanceChallenge(c.id)}>
-              <Card tint={c.tint} delay={i * 60} className="rounded-3xl p-4 justify-between" style={{ width: 220, height: 140 }}>
+              <Card tint={c.tint} className="rounded-3xl p-4 justify-between" style={{ width: 220, height: 140 }}>
                 <View className="flex-row justify-between items-start">
                   <Type variant="bodySmall" weight="bold" className="flex-1 pr-2">{c.title}</Type>
                   <View className="w-7 h-7 rounded-full bg-white/80 dark:bg-ink-800 items-center justify-center shadow-sm">
@@ -121,11 +122,10 @@ export default function ChallengesScreen() {
         {/* Conquistas e Badges em Cards Pastéis */}
         <Type variant="h3" weight="bold" className="mt-6 mb-3">Conquistas & Badges</Type>
         <View className="flex-row flex-wrap gap-2.5">
-          {BADGES.map((b, i) => (
+          {BADGES.map((b) => (
             <Card
               key={b.label}
               tint={b.unlocked ? b.tint : 'white'}
-              delay={i * 30}
               className="items-center py-4 rounded-3xl"
               style={{ width: '31%' }}
               elevated={b.unlocked}
@@ -148,10 +148,10 @@ export default function ChallengesScreen() {
 
         {/* Recompensas Unimed */}
         <Type variant="h3" weight="bold" className="mt-6 mb-3">Recompensas Unimed</Type>
-        {rewards.map((r, i) => {
+        {rewards.map((r) => {
           const canBuy = points >= r.cost;
           return (
-            <Card key={r.id} tint={r.tint} delay={i * 50} className="flex-row items-center justify-between mb-3 rounded-3xl p-4">
+            <Card key={r.id} tint={r.tint} className="flex-row items-center justify-between mb-3 rounded-3xl p-4">
               <View className="flex-row items-center gap-3 flex-1 pr-2">
                 <View className="w-10 h-10 rounded-full bg-white/80 dark:bg-ink-800 items-center justify-center shadow-sm">
                   <AppIcon name={r.icon} size={20} color="#005C40" />

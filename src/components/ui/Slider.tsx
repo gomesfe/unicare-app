@@ -38,11 +38,11 @@ const Slider: React.FC<SliderProps> = ({
   const THUMB_SIZE = 28;
 
   React.useEffect(() => {
-    if (sliderWidth > 0 && !isDragging.value) {
+    if (sliderWidth > 0) {
       const percentage = (value - min) / (max - min);
       translateX.value = percentage * (sliderWidth - THUMB_SIZE);
     }
-  }, [value, sliderWidth, min, max, isDragging.value, translateX]);
+  }, [value, sliderWidth, min, max, translateX]);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     setSliderWidth(event.nativeEvent.layout.width);
@@ -80,7 +80,7 @@ const Slider: React.FC<SliderProps> = ({
     return {
       transform: [
         { translateX: translateX.value },
-        { scale: isDragging.value ? withSpring(1.1) : withSpring(1) }
+        { scale: isDragging.value ? 1.1 : 1 }
       ],
     };
   });
@@ -92,7 +92,7 @@ const Slider: React.FC<SliderProps> = ({
   });
 
   return (
-    <GestureHandlerRootView className={`w-full ${className}`}>
+    <View className={`w-full ${className}`}>
       <View className="w-full">
         {(label || showValue) && (
           <View className="flex-row justify-between items-end mb-4">
@@ -124,7 +124,7 @@ const Slider: React.FC<SliderProps> = ({
           </GestureDetector>
         </View>
       </View>
-    </GestureHandlerRootView>
+    </View>
   );
 };
 

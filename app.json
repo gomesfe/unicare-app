@@ -8,8 +8,10 @@
     "scheme": "unicare",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "jsEngine": "hermes",
     "ios": {
       "supportsTablet": true,
+      "jsEngine": "jsc",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Permitir que o UniCare use o Face ID para autenticação rápida e segura."
       }
@@ -52,7 +54,7 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": false
     }
   }
 }

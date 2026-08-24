@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Switch, Pressable, Modal } from 'react-native';
+import { View, ScrollView, Switch, TouchableOpacity, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { Card } from '@/src/components/ui/Card';
@@ -29,7 +30,7 @@ export default function ConsentScreen() {
 
   const handleAccept = () => {
     if (!canProceed) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     setConsent({
       termsAndPrivacy: termsAccepted,
       aiProcessing: aiAccepted,
@@ -60,7 +61,11 @@ export default function ConsentScreen() {
         </Type>
       </View>
 
-      <ScrollView className="px-6 pt-2" contentContainerClassName="pb-6" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 px-6 pt-2"
+        contentContainerStyle={{ paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Aviso de Limites da IA (Obrigatório e Destacado) */}
         <Card className="mb-4 bg-amber-100/70 dark:bg-amber-900/30 border border-amber-500/30 rounded-2xl" elevated={false}>
           <View className="flex-row items-start gap-2.5">
@@ -80,7 +85,7 @@ export default function ConsentScreen() {
         <Card className="mb-4 rounded-2xl" elevated={false}>
           <View className="flex-row items-start justify-between">
             <View className="flex-1 pr-3">
-              <View className="flex-row items-center gap-2 mb-1">
+              <View className="flex-row items-center flex-wrap gap-2 mb-1.5">
                 <Type weight="bold">Termos de Uso e Privacidade</Type>
                 <View className="bg-danger-100 dark:bg-danger-900/40 px-2 py-0.5 rounded-full">
                   <Type variant="caption" color="text-danger-500" weight="bold">Obrigatório</Type>
@@ -89,27 +94,30 @@ export default function ConsentScreen() {
               <Type variant="bodySmall" color="text-ink-700 dark:text-ink-300">
                 Li e aceito os Termos de Uso e a Política de Privacidade do UniCare.
               </Type>
-              <View className="flex-row gap-4 mt-2.5">
-                <Pressable onPress={() => setModalType('terms')}>
+              <View className="flex-row flex-wrap gap-4 mt-3">
+                <TouchableOpacity activeOpacity={0.7} onPress={() => setModalType('terms')}>
                   <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
                     Ver termos completos →
                   </Type>
-                </Pressable>
-                <Pressable onPress={() => setModalType('privacy')}>
+                </TouchableOpacity>
+                <TouchableOpacity activeOpacity={0.7} onPress={() => setModalType('privacy')}>
                   <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
                     Ver política de privacidade →
                   </Type>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             </View>
-            <Switch
-              value={termsAccepted}
-              onValueChange={(val) => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setTermsAccepted(val);
-              }}
-              trackColor={{ true: '#00995D', false: '#E4E8EB' }}
-            />
+            <View className="pt-0.5 items-end justify-start" style={{ width: 52 }}>
+              <Switch
+                value={termsAccepted}
+                onValueChange={(val) => {
+                  safeHaptics.impact();
+                  setTermsAccepted(val);
+                }}
+                trackColor={{ true: '#00995D', false: '#E2E8F0' }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
           </View>
         </Card>
 
@@ -117,7 +125,7 @@ export default function ConsentScreen() {
         <Card className="mb-4 rounded-2xl" elevated={false}>
           <View className="flex-row items-start justify-between">
             <View className="flex-1 pr-3">
-              <View className="flex-row items-center gap-2 mb-1">
+              <View className="flex-row items-center flex-wrap gap-2 mb-1.5">
                 <Type weight="bold">Processamento de Exames por IA</Type>
                 <View className="bg-danger-100 dark:bg-danger-900/40 px-2 py-0.5 rounded-full">
                   <Type variant="caption" color="text-danger-500" weight="bold">Obrigatório</Type>
@@ -128,7 +136,7 @@ export default function ConsentScreen() {
               </Type>
 
               {/* 3 Pontos de Transparência */}
-              <View className="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl mt-2.5 gap-1.5 border border-slate-200 dark:border-slate-700">
+              <View className="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl mt-3 gap-1.5 border border-slate-200 dark:border-slate-700">
                 <Type variant="caption" color="text-ink-700 dark:text-ink-300">
                   • <Type variant="caption" weight="bold">Apoio Informativo:</Type> A IA não substitui avaliação médica profissional.
                 </Type>
@@ -140,20 +148,23 @@ export default function ConsentScreen() {
                 </Type>
               </View>
 
-              <Pressable onPress={() => setModalType('aiExplain')} className="mt-2">
+              <TouchableOpacity activeOpacity={0.7} onPress={() => setModalType('aiExplain')} className="mt-2.5">
                 <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
                   O que isso significa? (Linguagem simples) →
                 </Type>
-              </Pressable>
+              </TouchableOpacity>
             </View>
-            <Switch
-              value={aiAccepted}
-              onValueChange={(val) => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setAiAccepted(val);
-              }}
-              trackColor={{ true: '#00995D', false: '#E4E8EB' }}
-            />
+            <View className="pt-0.5 items-end justify-start" style={{ width: 52 }}>
+              <Switch
+                value={aiAccepted}
+                onValueChange={(val) => {
+                  safeHaptics.impact();
+                  setAiAccepted(val);
+                }}
+                trackColor={{ true: '#00995D', false: '#E2E8F0' }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
           </View>
         </Card>
 
@@ -161,29 +172,32 @@ export default function ConsentScreen() {
         <Card className="mb-4 rounded-2xl" elevated={false}>
           <View className="flex-row items-start justify-between">
             <View className="flex-1 pr-3">
-              <View className="flex-row items-center gap-2 mb-1">
+              <View className="flex-row items-center flex-wrap gap-2 mb-1.5">
                 <Type weight="bold">Comunicações e Lembretes</Type>
-                <View className="bg-ink-100 dark:bg-ink-700 px-2 py-0.5 rounded-full">
-                  <Type variant="caption" color="text-ink-500 dark:text-ink-300" weight="medium">Opcional</Type>
+                <View className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full">
+                  <Type variant="caption" color="text-ink-600 dark:text-ink-300" weight="medium">Opcional</Type>
                 </View>
               </View>
               <Type variant="bodySmall" color="text-ink-500">
                 Aceito receber notificações, lembretes de exames/medicações e novidades sobre minha saúde (ajustável a qualquer momento em Configurações).
               </Type>
             </View>
-            <Switch
-              value={commsAccepted}
-              onValueChange={(val) => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setCommsAccepted(val);
-              }}
-              trackColor={{ true: '#00995D', false: '#E4E8EB' }}
-            />
+            <View className="pt-0.5 items-end justify-start" style={{ width: 52 }}>
+              <Switch
+                value={commsAccepted}
+                onValueChange={(val) => {
+                  safeHaptics.impact();
+                  setCommsAccepted(val);
+                }}
+                trackColor={{ true: '#00995D', false: '#E2E8F0' }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
           </View>
         </Card>
 
         {/* Direitos do Titular LGPD Art. 18 */}
-        <Card delay={100} className="mb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl" elevated={false}>
+        <Card delay={0} className="mb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl" elevated={false}>
           <Type variant="caption" weight="bold" color="text-ink-700 dark:text-ink-300" className="mb-1">
             SEUS DIREITOS GARANTIDOS (ART. 18 DA LGPD)
           </Type>
@@ -219,9 +233,9 @@ export default function ConsentScreen() {
                 {modalType === 'privacy' && 'Política de Privacidade'}
                 {modalType === 'aiExplain' && 'Como a IA usa seus dados'}
               </Type>
-              <Pressable onPress={() => setModalType(null)} className="p-1">
+              <TouchableOpacity activeOpacity={0.7} onPress={() => setModalType(null)} className="p-1">
                 <AppIcon name="close" size={22} color="#64748B" />
-              </Pressable>
+              </TouchableOpacity>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} className="mb-4">

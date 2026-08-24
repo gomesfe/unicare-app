@@ -9,6 +9,7 @@
  * individualmente (stroke-draw, opacity, transform) em Reanimated.
  */
 import React from 'react';
+import { View } from 'react-native';
 import Svg, { Path, G } from 'react-native-svg';
 import { LOGO_PATHS, LOGO_VIEWBOX, BG_PATH } from './logoPaths';
 
@@ -29,18 +30,26 @@ export const ICON_PATH = LOGO_PATHS.ICON;
 export const ICON_CENTER = { x: 765, y: 280 };
 export { LOGO_VIEWBOX, BG_PATH, LOGO_PATHS };
 
-/** Logo estático completo (sem animação) — útil pra header, splash nativa etc */
+/** Logo estático completo (sem animação) — útil pra header, splash nativa, welcome etc */
 export default function UnicareLogo({
-  width = 240,
-  height = 140,
-  color = '#FFFFFF',
+  width = 200,
+  height,
+  color = '#00995D',
+  withBackground = false,
+  backgroundColor = BRAND_GREEN,
 }: {
   width?: number;
   height?: number;
   color?: string;
+  withBackground?: boolean;
+  backgroundColor?: string;
 }) {
+  const viewBox = withBackground ? LOGO_VIEWBOX : '119 222 722 112';
+  const calculatedHeight = height ?? (withBackground ? width * (560 / 960) : width * (112 / 722));
+
   return (
-    <Svg width={width} height={height} viewBox={LOGO_VIEWBOX}>
+    <Svg width={width} height={calculatedHeight} viewBox={viewBox}>
+      {withBackground && <Path d={BG_PATH} fill={backgroundColor} />}
       <G>
         {WORDMARK_LETTERS.flatMap((letter) =>
           letter.paths.map((d, i) => (
@@ -50,5 +59,48 @@ export default function UnicareLogo({
         <Path d={ICON_PATH} fill={color} />
       </G>
     </Svg>
+  );
+}
+
+/** Ícone/Símbolo do Logo (a seta/cruz vazada da Unicare) */
+export function UnicareSymbol({
+  size = 48,
+  color = '#00995D',
+  backgroundColor = BRAND_GREEN,
+  withContainer = false,
+}: {
+  size?: number;
+  color?: string;
+  backgroundColor?: string;
+  withContainer?: boolean;
+}) {
+  const content = (
+    <Svg width={size} height={size * (97 / 150)} viewBox="691 231 150 97">
+      <Path d={ICON_PATH} fill={color} />
+    </Svg>
+  );
+
+  if (!withContainer) return content;
+
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.35,
+        backgroundColor,
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: backgroundColor,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+      }}
+    >
+      <Svg width={size * 0.65} height={size * 0.65 * (97 / 150)} viewBox="691 231 150 97">
+        <Path d={ICON_PATH} fill="#FFFFFF" />
+      </Svg>
+    </View>
   );
 }

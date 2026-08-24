@@ -8,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 interface ExamDropzoneProps {
   onSelectImage: () => void;
@@ -44,12 +44,12 @@ export default function ExamDropzone({
   });
 
   const handlePressImage = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     onSelectImage();
   };
 
   const handlePressPdf = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     onSelectPdf();
   };
 

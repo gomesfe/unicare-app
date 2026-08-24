@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { useModularGridStore } from './useModularGridStore';
 import { ModularWidgetCard } from './ModularWidgetCard';
 import { getGridMetrics } from './gridMetrics';
@@ -40,12 +41,12 @@ export const ModularGridContainer: React.FC<ModularGridContainerProps> = ({
   const resetToDefault = useModularGridStore((s) => s.resetToDefault);
 
   const handleDone = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     setEditMode(false);
   };
 
   const handleReset = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     resetToDefault();
   };
 

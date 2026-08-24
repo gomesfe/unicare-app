@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { AppIcon } from '../ui/AppIcon';
 
 export const MedicationWidgetModule: React.FC = () => {
@@ -10,7 +11,7 @@ export const MedicationWidgetModule: React.FC = () => {
   const total = 4;
 
   const toggleTake = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     setTaken((prev) => (prev < total ? prev + 1 : 0));
   };
 

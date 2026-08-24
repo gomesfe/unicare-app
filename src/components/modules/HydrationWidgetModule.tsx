@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import ProgressBar from '../ui/ProgressBar';
 import { AppIcon } from '../ui/AppIcon';
 
@@ -9,7 +9,7 @@ export const HydrationWidgetModule: React.FC = () => {
   const target = 15;
 
   const addGlass = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    safeHaptics.impact();
     setGlasses((prev) => Math.min(target, prev + 1));
   };
 

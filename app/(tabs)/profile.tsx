@@ -3,6 +3,7 @@ import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
@@ -15,6 +16,15 @@ import { useAppStore } from '@/src/theme/useAppStore';
 export default function ProfileTabScreen() {
   const router = useRouter();
   const profile = useAppStore((s) => s.profile);
+  const user = useAppStore((s) => s.user);
+
+  const userInitials = user?.name
+    ? user.name.split(' ').map((n) => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+    : 'UC';
+  const userName = user?.name || 'Beneficiário Unimed';
+  const userSubtitle = user?.planName
+    ? `${user.planName}${user.cpf ? ` · ${user.cpf}` : ''}`
+    : 'Plano Unimed Nacional · Beneficiário';
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
@@ -26,15 +36,15 @@ export default function ProfileTabScreen() {
         {/* Card do Usuário */}
         <Card delay={0} className="items-center py-6 mb-4 rounded-3xl">
           <View className="w-20 h-20 rounded-full bg-[#00995D] items-center justify-center mb-3 shadow-md shadow-[#00995D]/20">
-            <Type variant="display" weight="bold" color="text-white">MC</Type>
+            <Type variant="display" weight="bold" color="text-white">{userInitials}</Type>
           </View>
-          <Type variant="h2" weight="bold">Maria Clara Souza</Type>
+          <Type variant="h2" weight="bold">{userName}</Type>
           <Type variant="bodySmall" color="text-ink-500" className="mt-0.5">
-            Plano Unimed Nacional · 32 anos
+            {userSubtitle}
           </Type>
           <View className="mt-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
             <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
-              {profile.label}
+              {profile?.label || 'Modo Equilibrado'}
             </Type>
           </View>
         </Card>
@@ -98,7 +108,7 @@ export default function ProfileTabScreen() {
             border
             danger
             onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
               router.replace('/(auth)/login');
             }}
           />
@@ -130,7 +140,7 @@ function MenuItem({
   return (
     <Pressable
       onPress={() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        safeHaptics.impact();
         onPress();
       }}
       className={`flex-row items-center p-4 active:bg-slate-100 dark:active:bg-slate-800/60 ${

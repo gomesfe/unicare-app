@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 interface MoodSelectorProps {
   selectedMood: string;
@@ -20,7 +20,7 @@ export default function MoodSelector({ selectedMood, onSelectMood }: MoodSelecto
   const { t } = useTranslation();
 
   const handlePress = (mood: string) => {
-    Haptics.selectionAsync();
+    safeHaptics.selection();
     onSelectMood(mood);
   };
 

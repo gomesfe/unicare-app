@@ -3,6 +3,7 @@ import { View, Text, Pressable, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Medication } from '@/src/data/mockData';
 import * as Haptics from 'expo-haptics';
+import { safeHaptics } from '@/src/utils/haptics';
 
 interface MedicationCardProps {
   medication: Medication;
@@ -20,7 +21,7 @@ export default function MedicationCard({
   const { t } = useTranslation();
 
   const handleToggleTaken = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     onToggleTaken?.();
   };
 
