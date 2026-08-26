@@ -21,7 +21,7 @@ import { useAppStore } from '@/src/theme/useAppStore';
 
 ExpoSplashScreen.preventAutoHideAsync();
 
-function RootLayoutNav() {
+const RootLayoutNav = React.memo(function RootLayoutNav() {
   const { colorScheme } = useTheme();
   const darkMode = useAppStore((s) => s.darkMode);
   const isDark = colorScheme === 'dark' || darkMode;
@@ -54,7 +54,7 @@ function RootLayoutNav() {
       </Stack>
     </>
   );
-}
+});
 
 export default function RootLayout() {
   const [splashAnimationDone, setSplashAnimationDone] = useState(false);

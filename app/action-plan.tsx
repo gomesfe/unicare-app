@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useTransition, memo, useMemo } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Svg, Circle } from 'react-native-svg';
@@ -10,7 +10,13 @@ import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
 
 type Tab = 'food' | 'workout' | 'sleep';
 
-const TABS: { key: Tab; label: string; icon: IconName }[] = [
+interface TabItem {
+  key: Tab;
+  label: string;
+  icon: IconName;
+}
+
+const TABS: TabItem[] = [
   { key: 'food', label: 'Alimentação', icon: 'food' },
   { key: 'workout', label: 'Treino', icon: 'fitness' },
   { key: 'sleep', label: 'Sono', icon: 'sleep' },
@@ -35,32 +41,155 @@ const INITIAL_TASKS: Record<Tab, { id: string; title: string; done: boolean; cal
 const WEEK = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const ADHERENCE = [1, 1, 0.5, 1, 0, 1, 0];
 
+interface TabButtonProps {
+  item: TabItem;
+  isActive: boolean;
+  onPress: (key: Tab) => void;
+}
+
+const ActionPlanTabButton = memo(({ item, isActive, onPress }: TabButtonProps) => {
+  return (
+    <Pressable
+      onPress={() => onPress(item.key)}
+      className={`flex-1 items-center py-2.5 rounded-2xl active:opacity-75 ${
+        isActive
+          ? 'bg-ink-900 dark:bg-white shadow-sm'
+          : 'bg-white dark:bg-cardDark border border-ink-100 dark:border-ink-700'
+      }`}
+    >
+      <AppIcon
+        name={item.icon}
+        size={18}
+        color={isActive ? '#00995D' : '#64748B'}
+      />
+      <Type
+        variant="caption"
+        weight="bold"
+        color={isActive ? 'text-white dark:text-ink-900' : 'text-ink-500'}
+        className="mt-0.5"
+      >
+        {item.label}
+      </Type>
+    </Pressable>
+  );
+});
+
+ActionPlanTabButton.displayName = 'ActionPlanTabButton';
+
+interface TaskProps {
+  id: string;
+  title: string;
+  done: boolean;
+  calories?: string;
+  onToggle: (id: string) => void;
+}
+
+const TaskCardItem = memo(({ id, title, done, calories, onToggle }: TaskProps) => {
+  return (
+    <Pressable onPress={() => onToggle(id)} className="active:opacity-80">
+      <Card
+        tint="white"
+        elevated={false}
+        className="flex-row items-center justify-between py-3.5 px-4 rounded-2xl"
+      >
+        <View className="flex-row items-center flex-1 pr-2">
+          <View
+            className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${
+              done ? 'bg-[#00995D] border-[#00995D]' : 'border-ink-300 dark:border-slate-600'
+            }`}
+          >
+            {done && <AppIcon name="check" size={14} color="#FFFFFF" />}
+          </View>
+          <Type
+            variant="bodySmall"
+            weight="medium"
+            color={done ? 'text-ink-400' : 'text-ink-900 dark:text-white'}
+            style={done ? { textDecorationLine: 'line-through' } : {}}
+          >
+            {title}
+          </Type>
+        </View>
+        {calories && (
+          <View className="bg-ink-50 dark:bg-ink-800 px-2 py-0.5 rounded-full">
+            <Type variant="caption" color="text-ink-500">{calories}</Type>
+          </View>
+        )}
+      </Card>
+    </Pressable>
+  );
+});
+
+TaskCardItem.displayName = 'TaskCardItem';
+
+const MiniProgressCircle = memo(({ progress, color }: { progress: number; color: string }) => {
+  const size = 36;
+  const strokeWidth = 3.5;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clampedProgress = Math.max(0, Math.min(1, progress || 0));
+  const strokeDashoffset = circumference - clampedProgress * circumference;
+
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <Circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        stroke="#E2E8F0"
+        strokeWidth={strokeWidth}
+        fill="none"
+      />
+      <Circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeDasharray={circumference}
+        strokeDashoffset={strokeDashoffset}
+        strokeLinecap="round"
+        fill="none"
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+      />
+    </Svg>
+  );
+});
+
+MiniProgressCircle.displayName = 'MiniProgressCircle';
+
 /**
  * Tela 12/14 — Plano de Ação Personalizado (Módulo D)
- * Design com cápsulas pastel e ícones vetoriais profissionais.
+ * Otimizada com abas e listas memoizadas para máxima fluidez.
  */
 export default function ActionPlanScreen() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('food');
+  const [optimisticTab, setOptimisticTab] = useState<Tab>('food');
   const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [, startTransition] = useTransition();
 
-  const toggleTask = (tKey: Tab, id: string) => {
+  const toggleTask = useCallback((tKey: Tab, id: string) => {
     safeHaptics.impact();
     setTasks((prev) => ({
       ...prev,
       [tKey]: prev[tKey].map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
     }));
-  };
+  }, []);
 
-  const handleTabChange = (newTab: Tab) => {
+  const handleTabChange = useCallback((newTab: Tab) => {
     safeHaptics.impact();
-    setTab(newTab);
-  };
+    setOptimisticTab(newTab);
+    startTransition(() => {
+      setTab(newTab);
+    });
+  }, []);
+
+  const currentTasks = useMemo(() => tasks[tab] || [], [tasks, tab]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
       <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.back()} className="mr-3 p-1">
+        <Pressable onPress={() => router.back()} className="mr-3 p-1 active:opacity-70">
           <AppIcon name="arrow-back" size={24} color="#005C40" />
         </Pressable>
         <View className="flex-1">
@@ -117,29 +246,12 @@ export default function ActionPlanScreen() {
         {/* Tabs de Filtro */}
         <View className="flex-row gap-2 my-2">
           {TABS.map((t) => (
-            <Pressable
+            <ActionPlanTabButton
               key={t.key}
-              onPress={() => handleTabChange(t.key)}
-              className={`flex-1 items-center py-2.5 rounded-2xl ${
-                tab === t.key
-                  ? 'bg-ink-900 dark:bg-white shadow-sm'
-                  : 'bg-white dark:bg-cardDark border border-ink-100 dark:border-ink-700'
-              }`}
-            >
-              <AppIcon
-                name={t.icon}
-                size={18}
-                color={tab === t.key ? '#00995D' : '#64748B'}
-              />
-              <Type
-                variant="caption"
-                weight="bold"
-                color={tab === t.key ? 'text-white dark:text-ink-900' : 'text-ink-500'}
-                className="mt-0.5"
-              >
-                {t.label}
-              </Type>
-            </Pressable>
+              item={t}
+              isActive={optimisticTab === t.key}
+              onPress={handleTabChange}
+            />
           ))}
         </View>
 
@@ -159,37 +271,15 @@ export default function ActionPlanScreen() {
         {/* Lista de Tarefas do Dia */}
         <Type variant="h3" weight="bold" className="mb-2 mt-1">Tarefas de Hoje</Type>
         <View className="gap-2.5 mb-5">
-          {tasks[tab].map((task) => (
-            <Pressable key={task.id} onPress={() => toggleTask(tab, task.id)}>
-              <Card
-                tint="white"
-                elevated={false}
-                className="flex-row items-center justify-between py-3.5 px-4 rounded-2xl"
-              >
-                <View className="flex-row items-center flex-1 pr-2">
-                  <View
-                    className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${
-                      task.done ? 'bg-[#00995D] border-[#00995D]' : 'border-ink-300 dark:border-slate-600'
-                    }`}
-                  >
-                    {task.done && <AppIcon name="check" size={14} color="#FFFFFF" />}
-                  </View>
-                  <Type
-                    variant="bodySmall"
-                    weight="medium"
-                    color={task.done ? 'text-ink-400' : 'text-ink-900 dark:text-white'}
-                    style={task.done ? { textDecorationLine: 'line-through' } : {}}
-                  >
-                    {task.title}
-                  </Type>
-                </View>
-                {task.calories && (
-                  <View className="bg-ink-50 dark:bg-ink-800 px-2 py-0.5 rounded-full">
-                    <Type variant="caption" color="text-ink-500">{task.calories}</Type>
-                  </View>
-                )}
-              </Card>
-            </Pressable>
+          {currentTasks.map((task) => (
+            <TaskCardItem
+              key={task.id}
+              id={task.id}
+              title={task.title}
+              done={task.done}
+              calories={task.calories}
+              onToggle={(id) => toggleTask(tab, id)}
+            />
           ))}
         </View>
 
@@ -222,39 +312,5 @@ export default function ActionPlanScreen() {
         </Card>
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function MiniProgressCircle({ progress, color }: { progress: number; color: string }) {
-  const size = 36;
-  const strokeWidth = 3.5;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clampedProgress = Math.max(0, Math.min(1, progress || 0));
-  const strokeDashoffset = circumference - clampedProgress * circumference;
-
-  return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke="#E2E8F0"
-        strokeWidth={strokeWidth}
-        fill="none"
-      />
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeDasharray={circumference}
-        strokeDashoffset={strokeDashoffset}
-        strokeLinecap="round"
-        fill="none"
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
-    </Svg>
   );
 }

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { DashboardModuleConfig, ModuleSize } from '../types/dashboard';
 
 const DEFAULT_MODULES: DashboardModuleConfig[] = [
@@ -50,7 +50,7 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
   }, []);
 
   // Save modules whenever updated
-  const saveModules = (newModules: DashboardModuleConfig[]) => {
+  const saveModules = useCallback((newModules: DashboardModuleConfig[]) => {
     setModules(newModules);
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
@@ -59,74 +59,115 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
     } catch (e) {
       console.warn('Could not save dashboard layout:', e);
     }
-  };
+  }, []);
 
-  const toggleEditMode = () => setIsEditMode((prev) => !prev);
-  const setEditMode = (val: boolean) => setIsEditMode(val);
+  const toggleEditMode = useCallback(() => setIsEditMode((prev) => !prev), []);
+  const setEditMode = useCallback((val: boolean) => setIsEditMode(val), []);
 
-  const resizeModule = (id: string, nextSize?: ModuleSize) => {
-    const updated = modules.map((m) => {
-      if (m.id === id) {
-        let size: ModuleSize = nextSize || '1x1';
-        if (!nextSize) {
-          if (m.size === '1x1') size = '2x1';
-          else if (m.size === '2x1') size = '2x2';
-          else size = '1x1';
+  const resizeModule = useCallback((id: string, nextSize?: ModuleSize) => {
+    setModules((prevModules) => {
+      const updated = prevModules.map((m) => {
+        if (m.id === id) {
+          let size: ModuleSize = nextSize || '1x1';
+          if (!nextSize) {
+            if (m.size === '1x1') size = '2x1';
+            else if (m.size === '2x1') size = '2x2';
+            else size = '1x1';
+          }
+          return { ...m, size };
         }
-        return { ...m, size };
-      }
-      return m;
+        return m;
+      });
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        }
+      } catch (e) {}
+      return updated;
     });
-    saveModules(updated);
-  };
+  }, []);
 
-  const moveModule = (id: string, direction: 'up' | 'down') => {
-    const enabledModules = [...modules].filter((m) => m.enabled).sort((a, b) => a.order - b.order);
-    const index = enabledModules.findIndex((m) => m.id === id);
-    if (index === -1) return;
+  const moveModule = useCallback((id: string, direction: 'up' | 'down') => {
+    setModules((prevModules) => {
+      const enabledModules = [...prevModules].filter((m) => m.enabled).sort((a, b) => a.order - b.order);
+      const index = enabledModules.findIndex((m) => m.id === id);
+      if (index === -1) return prevModules;
 
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= enabledModules.length) return;
+      const targetIndex = direction === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= enabledModules.length) return prevModules;
 
-    // Swap order values
-    const tempOrder = enabledModules[index].order;
-    enabledModules[index].order = enabledModules[targetIndex].order;
-    enabledModules[targetIndex].order = tempOrder;
+      // Swap order values
+      const tempOrder = enabledModules[index].order;
+      enabledModules[index].order = enabledModules[targetIndex].order;
+      enabledModules[targetIndex].order = tempOrder;
 
-    const updatedMap = new Map(enabledModules.map((m) => [m.id, m]));
-    const newModules = modules.map((m) => updatedMap.get(m.id) || m);
+      const updatedMap = new Map(enabledModules.map((m) => [m.id, m]));
+      const newModules = prevModules.map((m) => updatedMap.get(m.id) || m);
 
-    saveModules(newModules);
-  };
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(newModules));
+        }
+      } catch (e) {}
+      return newModules;
+    });
+  }, []);
 
-  const removeModule = (id: string) => {
-    const updated = modules.map((m) => (m.id === id ? { ...m, enabled: false } : m));
-    saveModules(updated);
-  };
+  const removeModule = useCallback((id: string) => {
+    setModules((prev) => {
+      const updated = prev.map((m) => (m.id === id ? { ...m, enabled: false } : m));
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        }
+      } catch (e) {}
+      return updated;
+    });
+  }, []);
 
-  const addModule = (id: string) => {
-    const updated = modules.map((m) => (m.id === id ? { ...m, enabled: true } : m));
-    saveModules(updated);
-  };
+  const addModule = useCallback((id: string) => {
+    setModules((prev) => {
+      const updated = prev.map((m) => (m.id === id ? { ...m, enabled: true } : m));
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        }
+      } catch (e) {}
+      return updated;
+    });
+  }, []);
 
-  const resetLayout = () => {
+  const resetLayout = useCallback(() => {
     saveModules(DEFAULT_MODULES);
-  };
+  }, [saveModules]);
+
+  const value = React.useMemo(
+    () => ({
+      modules,
+      isEditMode,
+      toggleEditMode,
+      setEditMode,
+      resizeModule,
+      moveModule,
+      removeModule,
+      addModule,
+      resetLayout,
+    }),
+    [
+      modules,
+      isEditMode,
+      toggleEditMode,
+      setEditMode,
+      resizeModule,
+      moveModule,
+      removeModule,
+      addModule,
+      resetLayout,
+    ]
+  );
 
   return (
-    <DashboardContext.Provider
-      value={{
-        modules,
-        isEditMode,
-        toggleEditMode,
-        setEditMode,
-        resizeModule,
-        moveModule,
-        removeModule,
-        addModule,
-        resetLayout,
-      }}
-    >
+    <DashboardContext.Provider value={value}>
       {children}
     </DashboardContext.Provider>
   );

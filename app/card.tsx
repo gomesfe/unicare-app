@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { View, ScrollView, Pressable, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,15 +12,48 @@ import { Button } from '@/src/components/ui/Button';
 import { AppIcon } from '@/src/components/ui/AppIcon';
 import { useAppStore } from '@/src/theme/useAppStore';
 
-const NETWORK = [
+interface NetworkPlace {
+  name: string;
+  type: string;
+  distance: string;
+  phone: string;
+}
+
+const NETWORK: NetworkPlace[] = [
   { name: 'Hospital Unimed Central', type: 'Pronto-Socorro & Internação 24h', distance: '1.2 km', phone: '(11) 3456-7890' },
   { name: 'Clínica Vida Plena Unimed', type: 'Clínica geral, cardiologia e pediatria', distance: '2.4 km', phone: '(11) 3456-7891' },
   { name: 'Laboratório Unimed Analisa+', type: 'Coleta e análises clínicas', distance: '3.1 km', phone: '(11) 3456-7892' },
 ];
 
+const NetworkItemCard = memo(({
+  item,
+  onPress,
+}: {
+  item: NetworkPlace;
+  onPress: (place: NetworkPlace) => void;
+}) => {
+  return (
+    <Pressable onPress={() => onPress(item)} className="active:opacity-80">
+      <Card delay={0} className="flex-row items-center justify-between mb-2.5">
+        <View className="flex-1 pr-2">
+          <Type weight="medium">{item.name}</Type>
+          <Type variant="caption" color="text-ink-500">{item.type}</Type>
+        </View>
+        <View className="bg-[#E6F5EF] dark:bg-[#0A4A35] px-2.5 py-1 rounded-full">
+          <Type variant="caption" weight="semibold" color="text-[#00995D] dark:text-[#B1D34B]">
+            {item.distance}
+          </Type>
+        </View>
+      </Card>
+    </Pressable>
+  );
+});
+
+NetworkItemCard.displayName = 'NetworkItemCard';
+
 /**
  * Tela 13/14 — Carteirinha Virtual & Telemedicina 24h (Módulo D)
- * Cartão digital com reveal de dados sensíveis + sala de telemedicina funcional com ícones vetoriais.
+ * Otimizada com componentes memoizados e handlers desacoplados.
  */
 export default function CardTelemedicineScreen() {
   const router = useRouter();
@@ -33,20 +66,30 @@ export default function CardTelemedicineScreen() {
   const holderName = user?.name || 'BENEFICIÁRIO UNIMED';
   const cardNumber = user?.unimedCardNumber || '0 054 8291 002399 0';
 
-  const toggleReveal = () => {
+  const toggleReveal = useCallback(() => {
     safeHaptics.impact();
     setRevealed((r) => !r);
-  };
+  }, []);
 
-  const startCall = () => {
+  const startCall = useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     setInCall(true);
-  };
+  }, []);
+
+  const handlePlacePress = useCallback((place: NetworkPlace) => {
+    safeHaptics.impact();
+    Alert.alert(place.name, `${place.type}\nEndereço e Contato: ${place.phone}`);
+  }, []);
+
+  const handleAddToWallet = useCallback(() => {
+    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+    Alert.alert('Carteira Digital', 'Carteirinha Unimed adicionada com sucesso à sua carteira digital!');
+  }, []);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
       <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.back()} className="mr-3 p-1">
+        <Pressable onPress={() => router.back()} className="mr-3 p-1 active:opacity-70">
           <AppIcon name="arrow-back" size={24} color="#005C40" />
         </Pressable>
         <Type variant="h3" weight="bold">Carteirinha & Telemedicina</Type>
@@ -64,7 +107,7 @@ export default function CardTelemedicineScreen() {
               <Type variant="h2" weight="bold" color="text-white">unimed</Type>
               <Pressable
                 onPress={toggleReveal}
-                className="w-9 h-9 rounded-full bg-white/20 items-center justify-center"
+                className="w-9 h-9 rounded-full bg-white/20 items-center justify-center active:opacity-75"
               >
                 <AppIcon name={revealed ? 'eye-off' : 'eye'} size={18} color="#FFFFFF" />
               </Pressable>
@@ -98,16 +141,13 @@ export default function CardTelemedicineScreen() {
           <Button
             label="Adicionar à Apple / Google Wallet"
             variant="secondary"
-            onPress={() => {
-              safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
-              Alert.alert('Carteira Digital', 'Carteirinha Unimed adicionada com sucesso à sua carteira digital!');
-            }}
+            onPress={handleAddToWallet}
           />
         </View>
 
         {/* Telemedicina 24h */}
         <Type variant="h3" weight="bold" className="mt-8 mb-3">Telemedicina Unimed 24h</Type>
-        <Pressable onPress={startCall}>
+        <Pressable onPress={startCall} className="active:opacity-85">
           <Card delay={0} className="bg-[#00995D] mb-3 shadow-md shadow-[#00995D]/20">
             <View className="flex-row items-center justify-between">
               <View className="flex-1 pr-3">
@@ -138,25 +178,11 @@ export default function CardTelemedicineScreen() {
         {/* Rede Credenciada */}
         <Type variant="h3" weight="bold" className="mb-3">Rede credenciada próxima</Type>
         {NETWORK.map((n) => (
-          <Pressable
+          <NetworkItemCard
             key={n.name}
-            onPress={() => {
-              safeHaptics.impact();
-              Alert.alert(n.name, `${n.type}\nEndereço e Contato: ${n.phone}`);
-            }}
-          >
-            <Card delay={0} className="flex-row items-center justify-between mb-2.5">
-              <View className="flex-1 pr-2">
-                <Type weight="medium">{n.name}</Type>
-                <Type variant="caption" color="text-ink-500">{n.type}</Type>
-              </View>
-              <View className="bg-[#E6F5EF] dark:bg-[#0A4A35] px-2.5 py-1 rounded-full">
-                <Type variant="caption" weight="semibold" color="text-[#00995D] dark:text-[#B1D34B]">
-                  {n.distance}
-                </Type>
-              </View>
-            </Card>
-          </Pressable>
+            item={n}
+            onPress={handlePlacePress}
+          />
         ))}
       </ScrollView>
 
@@ -202,7 +228,7 @@ export default function CardTelemedicineScreen() {
                 safeHaptics.impact();
                 setMicMuted((m) => !m);
               }}
-              className={`w-14 h-14 rounded-full items-center justify-center ${
+              className={`w-14 h-14 rounded-full items-center justify-center active:opacity-75 ${
                 micMuted ? 'bg-danger-500' : 'bg-ink-700'
               }`}
             >
@@ -214,7 +240,7 @@ export default function CardTelemedicineScreen() {
                 safeHaptics.impact();
                 setCameraOff((c) => !c);
               }}
-              className={`w-14 h-14 rounded-full items-center justify-center ${
+              className={`w-14 h-14 rounded-full items-center justify-center active:opacity-75 ${
                 cameraOff ? 'bg-danger-500' : 'bg-ink-700'
               }`}
             >
@@ -226,7 +252,7 @@ export default function CardTelemedicineScreen() {
                 safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
                 setInCall(false);
               }}
-              className="w-16 h-16 rounded-full bg-danger-500 items-center justify-center shadow-lg"
+              className="w-16 h-16 rounded-full bg-danger-500 items-center justify-center shadow-lg active:opacity-80"
             >
               <AppIcon name="call-end" size={26} color="#FFFFFF" />
             </Pressable>

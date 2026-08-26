@@ -21,7 +21,7 @@ export interface AgeProfileCardProps {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const AgeProfileCard: React.FC<AgeProfileCardProps> = ({
+export const AgeProfileCardComponent: React.FC<AgeProfileCardProps> = ({
   profile,
   title,
   ageRange,
@@ -38,18 +38,18 @@ const AgeProfileCard: React.FC<AgeProfileCardProps> = ({
     selectedProgress.value = withTiming(selected ? 1 : 0, { duration: 250 });
   }, [selected, selectedProgress]);
 
-  const handlePressIn = () => {
+  const handlePressIn = React.useCallback(() => {
     scale.value = withSpring(0.96, { damping: 10, stiffness: 400 });
-  };
+  }, [scale]);
 
-  const handlePressOut = () => {
+  const handlePressOut = React.useCallback(() => {
     scale.value = withSpring(1, { damping: 10, stiffness: 400 });
-  };
+  }, [scale]);
 
-  const handlePress = () => {
+  const handlePress = React.useCallback(() => {
     safeHaptics.impact();
     onSelect();
-  };
+  }, [onSelect]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
@@ -115,4 +115,5 @@ const AgeProfileCard: React.FC<AgeProfileCardProps> = ({
   );
 };
 
+export const AgeProfileCard = React.memo(AgeProfileCardComponent);
 export default AgeProfileCard;

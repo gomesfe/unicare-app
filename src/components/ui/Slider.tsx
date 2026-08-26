@@ -21,7 +21,7 @@ export interface SliderProps {
   accessibilityLabel?: string;
 }
 
-const Slider: React.FC<SliderProps> = ({
+export const SliderComponent: React.FC<SliderProps> = ({
   value,
   onValueChange,
   min = 0,
@@ -44,11 +44,11 @@ const Slider: React.FC<SliderProps> = ({
     }
   }, [value, sliderWidth, min, max, translateX]);
 
-  const handleLayout = (event: LayoutChangeEvent) => {
+  const handleLayout = React.useCallback((event: LayoutChangeEvent) => {
     setSliderWidth(event.nativeEvent.layout.width);
-  };
+  }, []);
 
-  const updateValue = (newTranslateX: number) => {
+  const updateValue = React.useCallback((newTranslateX: number) => {
     const percentage = newTranslateX / (sliderWidth - THUMB_SIZE);
     let newValue = min + percentage * (max - min);
     
@@ -58,7 +58,7 @@ const Slider: React.FC<SliderProps> = ({
     
     newValue = Math.max(min, Math.min(max, newValue));
     onValueChange(newValue);
-  };
+  }, [sliderWidth, min, max, step, onValueChange]);
 
   const panGesture = Gesture.Pan()
     .onBegin(() => {
@@ -128,4 +128,5 @@ const Slider: React.FC<SliderProps> = ({
   );
 };
 
+export const Slider = React.memo(SliderComponent);
 export default Slider;

@@ -34,7 +34,7 @@ const VARIANT_TEXT: Record<string, string> = {
   danger: "text-white",
 };
 
-export function Button({
+export function ButtonComponent({
   label,
   title,
   children,
@@ -47,18 +47,18 @@ export function Button({
   className = "",
   style: customStyle,
 }: ButtonProps) {
-  const profile = useAppStore((s) => s.profile);
+  const touchTarget = useAppStore((s) => s.touchTarget ?? 48);
   const buttonText = label || title || (typeof children === "string" ? children : "");
 
-  const handlePress = () => {
+  const handlePress = React.useCallback(() => {
     if (disabled || loading) return;
     safeHaptics.impact();
     if (onPress) {
       onPress();
     }
-  };
+  }, [disabled, loading, onPress]);
 
-  const minHeight = Math.round(profile?.touchTarget || 50);
+  const minHeight = Math.round(touchTarget);
 
   return (
     <View className={fullWidth ? "w-full" : ""}>
@@ -90,4 +90,5 @@ export function Button({
   );
 }
 
+export const Button = React.memo(ButtonComponent);
 export default Button;

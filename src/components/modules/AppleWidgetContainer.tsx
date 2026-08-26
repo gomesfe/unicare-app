@@ -26,7 +26,7 @@ interface AppleWidgetContainerProps {
   children: React.ReactNode;
 }
 
-export const AppleWidgetContainer: React.FC<AppleWidgetContainerProps> = ({
+export const AppleWidgetContainerComponent: React.FC<AppleWidgetContainerProps> = ({
   id,
   title,
   icon,
@@ -147,3 +147,6 @@ export const AppleWidgetContainer: React.FC<AppleWidgetContainerProps> = ({
     </Animated.View>
   );
 };
+
+export const AppleWidgetContainer = React.memo(AppleWidgetContainerComponent);
+export default AppleWidgetContainer;

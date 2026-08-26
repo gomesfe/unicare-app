@@ -28,19 +28,19 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
 
   // Formatação simples de CPF
-  const formatCPF = (text: string) => {
+  const formatCPF = React.useCallback((text: string) => {
     const raw = text.replace(/\D/g, '').slice(0, 11);
     if (raw.length <= 3) return raw;
     if (raw.length <= 6) return `${raw.slice(0, 3)}.${raw.slice(3)}`;
     if (raw.length <= 9) return `${raw.slice(0, 3)}.${raw.slice(3, 6)}.${raw.slice(6)}`;
     return `${raw.slice(0, 3)}.${raw.slice(3, 6)}.${raw.slice(6, 9)}-${raw.slice(9)}`;
-  };
+  }, []);
 
-  const handleCpfChange = (text: string) => {
+  const handleCpfChange = React.useCallback((text: string) => {
     setCpf(formatCPF(text));
-  };
+  }, [formatCPF]);
 
-  const handleSignup = () => {
+  const handleSignup = React.useCallback(() => {
     if (!name.trim()) {
       Alert.alert('Campo Obrigatório', 'Por favor, informe seu nome completo.');
       return;
@@ -79,7 +79,7 @@ export default function SignupScreen() {
       });
       router.push('/(onboarding)/consent');
     }, 350);
-  };
+  }, [name, cpf, email, password, confirmPassword, unimedCard, setUser, router]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">

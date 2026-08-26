@@ -33,6 +33,12 @@ export interface AppState {
   setAgeGroup: (g: DisplayMode) => void;
   profile: DisplayProfile;
 
+  // Primitivos escalares para renderização rápida e isolada
+  fontScale: number;
+  cornerRadius: number;
+  touchTarget: number;
+  isHighContrast: boolean;
+
   darkMode: boolean;
   toggleDarkMode: () => void;
   setDarkMode: (v: boolean) => void;
@@ -53,21 +59,29 @@ export const useAppStore = create<AppState>((set) => ({
 
   ageGroup: "balanced",
   profile: DISPLAY_PROFILES["balanced"],
+  fontScale: 1.0,
+  cornerRadius: 18,
+  touchTarget: 48,
+  isHighContrast: false,
+
   setAgeGroup: (g) => {
     const validMode: DisplayMode = (g && g in DISPLAY_PROFILES) ? g : "balanced";
-    const newProfile = DISPLAY_PROFILES[validMode];
-    if (!newProfile || typeof newProfile.fontScale !== 'number' || isNaN(newProfile.fontScale)) {
-      // Defensive fallback — never allow undefined/NaN profile
-      set({
-        ageGroup: 'balanced',
-        profile: DISPLAY_PROFILES['balanced'],
-        fontOverride: null,
-      });
-      return;
-    }
+    const currentGroup = useAppStore.getState().ageGroup;
+    if (currentGroup === validMode) return;
+
+    const newProfile = DISPLAY_PROFILES[validMode] || DISPLAY_PROFILES["balanced"];
+    const safeFontScale = typeof newProfile.fontScale === 'number' && !isNaN(newProfile.fontScale) ? newProfile.fontScale : 1.0;
+    const safeRadius = typeof newProfile.cornerRadius === 'number' && !isNaN(newProfile.cornerRadius) ? newProfile.cornerRadius : 18;
+    const safeTarget = typeof newProfile.touchTarget === 'number' && !isNaN(newProfile.touchTarget) ? newProfile.touchTarget : 48;
+    const safeContrast = newProfile.contrast === 'AAA';
+
     set({
       ageGroup: validMode,
       profile: newProfile,
+      fontScale: safeFontScale,
+      cornerRadius: safeRadius,
+      touchTarget: safeTarget,
+      isHighContrast: safeContrast,
       fontOverride: null,
     });
   },
@@ -98,7 +112,7 @@ export const useAppStore = create<AppState>((set) => ({
 
 export const useEffectiveFontScale = () => {
   const fontOverride = useAppStore((s) => s.fontOverride);
-  const fontScale = useAppStore((s) => s.profile?.fontScale);
+  const fontScale = useAppStore((s) => s.fontScale);
   const effective = fontOverride ?? fontScale ?? 1.0;
   return typeof effective === 'number' && !isNaN(effective) && effective > 0 ? effective : 1.0;
 };

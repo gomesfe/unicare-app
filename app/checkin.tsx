@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { View, Pressable, TextInput, ScrollView } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -8,13 +8,17 @@ import Animated, {
   FadeIn,
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
 
-const MOODS: { icon: IconName; label: string }[] = [
+interface MoodOption {
+  icon: IconName;
+  label: string;
+}
+
+const MOODS: MoodOption[] = [
   { icon: 'mood-1', label: 'Muito mal' },
   { icon: 'mood-2', label: 'Mal' },
   { icon: 'mood-3', label: 'Neutro' },
@@ -24,10 +28,80 @@ const MOODS: { icon: IconName; label: string }[] = [
 
 const SYMPTOMS = ['Dor de cabeça', 'Cansaço', 'Dor muscular', 'Ansiedade', 'Insônia', 'Sem sintomas'];
 const SEVERE_SYMPTOMS = ['Dor no peito', 'Falta de ar'];
+const ALL_SYMPTOMS = [...SYMPTOMS, ...SEVERE_SYMPTOMS];
+
+interface MoodButtonProps {
+  item: MoodOption;
+  index: number;
+  isSelected: boolean;
+  onSelect: (index: number) => void;
+}
+
+const MoodButton = memo(({ item, index, isSelected, onSelect }: MoodButtonProps) => {
+  return (
+    <Pressable
+      onPress={() => onSelect(index)}
+      className={`w-14 h-14 py-2 px-1 rounded-2xl items-center justify-center active:opacity-75 ${
+        isSelected
+          ? 'bg-slate-100 dark:bg-slate-800 border-2 border-[#00995D] shadow-sm'
+          : 'bg-slate-50 dark:bg-slate-800/50'
+      }`}
+    >
+      <AppIcon
+        name={item.icon}
+        size={26}
+        color={isSelected ? '#00995D' : '#64748B'}
+      />
+    </Pressable>
+  );
+});
+
+MoodButton.displayName = 'MoodButton';
+
+interface SymptomPillProps {
+  symptom: string;
+  isSelected: boolean;
+  isSevere: boolean;
+  onToggle: (s: string) => void;
+}
+
+const SymptomPill = memo(({ symptom, isSelected, isSevere, onToggle }: SymptomPillProps) => {
+  return (
+    <Pressable
+      onPress={() => onToggle(symptom)}
+      className={`px-3.5 py-2 rounded-full border flex-row items-center gap-1.5 active:opacity-75 ${
+        isSelected
+          ? isSevere
+            ? 'bg-danger-500 border-danger-500'
+            : 'bg-[#00995D] border-[#00995D]'
+          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+      }`}
+    >
+      {isSevere && (
+        <AppIcon name="warning" size={13} color={isSelected ? '#FFFFFF' : '#EF4444'} />
+      )}
+      <Type
+        variant="caption"
+        weight="medium"
+        color={
+          isSelected
+            ? 'text-white'
+            : isSevere
+            ? 'text-danger-600'
+            : 'text-ink-700 dark:text-ink-300'
+        }
+      >
+        {symptom}
+      </Type>
+    </Pressable>
+  );
+});
+
+SymptomPill.displayName = 'SymptomPill';
 
 /**
  * Tela 11/14 — Anamnese Esporádica / Check-in Rápido (Módulo C)
- * Design moderno e responsivo com fundo neutro e integração direta à telemedicina.
+ * Design moderno e responsivo com componentes memoizados e toque imediato.
  */
 export default function QuickCheckinModal() {
   const router = useRouter();
@@ -38,32 +112,37 @@ export default function QuickCheckinModal() {
 
   React.useEffect(() => {
     translateY.value = withSpring(0, { damping: 18, stiffness: 160 });
-  }, []);
+  }, [translateY]);
 
-  const close = () => {
+  const close = useCallback(() => {
     translateY.value = withTiming(400, { duration: 220 });
     setTimeout(() => {
       router.back();
     }, 220);
-  };
+  }, [translateY, router]);
 
-  const toggleSymptom = (s: string) => {
-    safeHaptics.impact();
+  const toggleSymptom = useCallback((s: string) => {
+    safeHaptics.light();
     setSymptoms((prev) =>
       prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
     );
-  };
+  }, []);
+
+  const handleMoodSelect = useCallback((i: number) => {
+    safeHaptics.light();
+    setMood(i);
+  }, []);
 
   const hasSevere = symptoms.some((s) => SEVERE_SYMPTOMS.includes(s));
 
-  const handleSubmit = () => {
-    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+  const handleSubmit = useCallback(() => {
+    safeHaptics.success();
     if (hasSevere) {
       router.push('/card');
     } else {
       router.back();
     }
-  };
+  }, [hasSevere, router]);
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
@@ -85,24 +164,13 @@ export default function QuickCheckinModal() {
           {/* Seletor de humor com ícones vetoriais */}
           <View className="flex-row justify-between mb-6">
             {MOODS.map((m, i) => (
-              <Pressable
-                key={i}
-                onPress={() => {
-                  safeHaptics.impact();
-                  setMood(i);
-                }}
-                className={`w-14 h-14 py-2 px-1 rounded-2xl items-center justify-center ${
-                  mood === i
-                    ? 'bg-slate-100 dark:bg-slate-800 border-2 border-[#00995D] shadow-sm'
-                    : 'bg-slate-50 dark:bg-slate-800/50'
-                }`}
-              >
-                <AppIcon
-                  name={m.icon}
-                  size={26}
-                  color={mood === i ? '#00995D' : '#64748B'}
-                />
-              </Pressable>
+              <MoodButton
+                key={m.label}
+                item={m}
+                index={i}
+                isSelected={mood === i}
+                onSelect={handleMoodSelect}
+              />
             ))}
           </View>
 
@@ -110,40 +178,15 @@ export default function QuickCheckinModal() {
             Sintomas atuais
           </Type>
           <View className="flex-row flex-wrap gap-2 mb-4">
-            {[...SYMPTOMS, ...SEVERE_SYMPTOMS].map((s) => {
-              const isSevere = SEVERE_SYMPTOMS.includes(s);
-              const isSelected = symptoms.includes(s);
-              return (
-                <Pressable
-                  key={s}
-                  onPress={() => toggleSymptom(s)}
-                  className={`px-3.5 py-2 rounded-full border flex-row items-center gap-1.5 ${
-                    isSelected
-                      ? isSevere
-                        ? 'bg-danger-500 border-danger-500'
-                        : 'bg-[#00995D] border-[#00995D]'
-                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  {isSevere && (
-                    <AppIcon name="warning" size={13} color={isSelected ? '#FFFFFF' : '#EF4444'} />
-                  )}
-                  <Type
-                    variant="caption"
-                    weight="medium"
-                    color={
-                      isSelected
-                        ? 'text-white'
-                        : isSevere
-                        ? 'text-danger-600'
-                        : 'text-ink-700 dark:text-ink-300'
-                    }
-                  >
-                    {s}
-                  </Type>
-                </Pressable>
-              );
-            })}
+            {ALL_SYMPTOMS.map((s) => (
+              <SymptomPill
+                key={s}
+                symptom={s}
+                isSelected={symptoms.includes(s)}
+                isSevere={SEVERE_SYMPTOMS.includes(s)}
+                onToggle={toggleSymptom}
+              />
+            ))}
           </View>
 
           {hasSevere && (

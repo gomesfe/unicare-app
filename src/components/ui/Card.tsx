@@ -25,7 +25,7 @@ const TINT_STYLES: Record<CardTint, string> = {
  * Card moderno e ultra-leve com suporte a modo claro e escuro limpo.
  * Otimizado para renderizações instantâneas sem bloquear a thread JS/UI.
  */
-export function Card({
+export function CardComponent({
   delay = 0,
   className = "",
   elevated = true,
@@ -34,8 +34,7 @@ export function Card({
   children,
   ...rest
 }: CardProps) {
-  const profile = useAppStore((s) => s.profile);
-  const radius = Math.round(profile?.cornerRadius || 24);
+  const radius = useAppStore((s) => s.cornerRadius ?? 18);
   const tintClass = TINT_STYLES[tint] || TINT_STYLES.white;
 
   return (
@@ -51,4 +50,5 @@ export function Card({
   );
 }
 
+export const Card = React.memo(CardComponent);
 export default Card;

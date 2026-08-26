@@ -19,7 +19,7 @@ interface ModularGridContainerProps {
  * Container Modular para a Grade de Widgets do Dashboard.
  * Permite que cards 1x1 (Small) fiquem lado a lado (2 colunas) e cards 2x1/2x2 ocupem a largura inteira.
  */
-export const ModularGridContainer: React.FC<ModularGridContainerProps> = ({
+export const ModularGridContainerComponent: React.FC<ModularGridContainerProps> = ({
   renderWidgetContent,
   onWidgetPress,
 }) => {
@@ -40,15 +40,15 @@ export const ModularGridContainer: React.FC<ModularGridContainerProps> = ({
   const reorderWidgets = useModularGridStore((s) => s.reorderWidgets);
   const resetToDefault = useModularGridStore((s) => s.resetToDefault);
 
-  const handleDone = () => {
+  const handleDone = React.useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     setEditMode(false);
-  };
+  }, [setEditMode]);
 
-  const handleReset = () => {
+  const handleReset = React.useCallback(() => {
     safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     resetToDefault();
-  };
+  }, [resetToDefault]);
 
   return (
     <View
@@ -129,3 +129,6 @@ export const ModularGridContainer: React.FC<ModularGridContainerProps> = ({
     </View>
   );
 };
+
+export const ModularGridContainer = React.memo(ModularGridContainerComponent);
+export default ModularGridContainer;

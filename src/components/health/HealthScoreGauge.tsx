@@ -31,7 +31,7 @@ const SegmentArc: React.FC<{
   startAngle: number;
   angleLength: number;
   delay: number;
-}> = ({ segment, radius, cx, cy, startAngle, angleLength, delay }) => {
+}> = React.memo(({ segment, radius, cx, cy, startAngle, angleLength, delay }) => {
   const circumference = 2 * Math.PI * radius;
   const arcLength = (angleLength / (2 * Math.PI)) * circumference;
   
@@ -67,9 +67,11 @@ const SegmentArc: React.FC<{
       rotation={(startAngle * 180) / Math.PI - 90}
     />
   );
-};
+});
 
-const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = ({
+SegmentArc.displayName = 'SegmentArc';
+
+export const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = React.memo(({
   score,
   points,
   segments,
@@ -81,30 +83,32 @@ const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = ({
   const cy = size / 2;
 
   const gapAngle = 0.1;
-  const totalScore = segments.reduce((sum, seg) => sum + seg.score, 0);
-  
-  let currentAngle = 0;
-  const segmentData = segments.map((seg, index) => {
-    const proportion = seg.score / (totalScore || 1);
-    const availableAngle = 2 * Math.PI - (segments.length * gapAngle);
-    const angleLength = proportion * availableAngle;
-    
-    const startAngle = currentAngle;
-    currentAngle += angleLength + gapAngle;
-    
-    const iconAngle = startAngle + angleLength / 2 - Math.PI / 2;
-    const iconX = cx + (radius) * Math.cos(iconAngle);
-    const iconY = cy + (radius) * Math.sin(iconAngle);
 
-    return {
-      ...seg,
-      startAngle,
-      angleLength,
-      iconX,
-      iconY,
-      index,
-    };
-  });
+  const segmentData = React.useMemo(() => {
+    const totalScore = segments.reduce((sum, seg) => sum + seg.score, 0);
+    let currentAngle = 0;
+    return segments.map((seg, index) => {
+      const proportion = seg.score / (totalScore || 1);
+      const availableAngle = 2 * Math.PI - (segments.length * gapAngle);
+      const angleLength = proportion * availableAngle;
+      
+      const startAngle = currentAngle;
+      currentAngle += angleLength + gapAngle;
+      
+      const iconAngle = startAngle + angleLength / 2 - Math.PI / 2;
+      const iconX = cx + (radius) * Math.cos(iconAngle);
+      const iconY = cy + (radius) * Math.sin(iconAngle);
+
+      return {
+        ...seg,
+        startAngle,
+        angleLength,
+        iconX,
+        iconY,
+        index,
+      };
+    });
+  }, [segments, cx, cy, radius]);
 
   return (
     <View style={{ width: size, height: size }} className="items-center justify-center">
@@ -158,6 +162,7 @@ const HealthScoreGauge: React.FC<HealthScoreGaugeProps> = ({
       ))}
     </View>
   );
-};
+});
 
+HealthScoreGauge.displayName = 'HealthScoreGauge';
 export default HealthScoreGauge;

@@ -24,7 +24,7 @@ const WEIGHT_FONT: Record<string, string> = {
  * fontScale vem do preset de idade OU override manual (Configurações),
  * então qualquer ajuste de acessibilidade propaga instantaneamente.
  */
-export function Type({
+export function TypeComponent({
   variant = "body",
   weight = "regular",
   color = "text-ink-900 dark:text-white",
@@ -49,4 +49,5 @@ export function Type({
   );
 }
 
+export const Type = React.memo(TypeComponent);
 export default Type;

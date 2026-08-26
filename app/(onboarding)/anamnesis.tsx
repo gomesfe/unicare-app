@@ -78,14 +78,14 @@ export default function AnamnesisScreen() {
 
   const progress = useSharedValue(1 / STEPS.length);
 
-  const formatBirthDate = (text: string) => {
+  const formatBirthDate = React.useCallback((text: string) => {
     const raw = text.replace(/\D/g, '').slice(0, 8);
     if (raw.length <= 2) return raw;
     if (raw.length <= 4) return `${raw.slice(0, 2)}/${raw.slice(2)}`;
     return `${raw.slice(0, 2)}/${raw.slice(2, 4)}/${raw.slice(4)}`;
-  };
+  }, []);
 
-  const handleFinish = () => {
+  const handleFinish = React.useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     if (fullName.trim()) {
       setUser({
@@ -95,9 +95,9 @@ export default function AnamnesisScreen() {
     }
     completeOnboarding();
     router.replace('/(tabs)/home');
-  };
+  }, [fullName, setUser, completeOnboarding, router]);
 
-  const goNext = () => {
+  const goNext = React.useCallback(() => {
     safeHaptics.impact();
     if (step < STEPS.length - 1) {
       const next = step + 1;
@@ -106,9 +106,9 @@ export default function AnamnesisScreen() {
     } else {
       handleFinish();
     }
-  };
+  }, [step, progress, handleFinish]);
 
-  const goBack = () => {
+  const goBack = React.useCallback(() => {
     safeHaptics.impact();
     if (step > 0) {
       const prev = step - 1;
@@ -117,9 +117,9 @@ export default function AnamnesisScreen() {
     } else {
       router.back();
     }
-  };
+  }, [step, progress, router]);
 
-  const toggleCondition = (c: string) => {
+  const toggleCondition = React.useCallback((c: string) => {
     safeHaptics.impact();
     if (c === 'Nenhuma condição diagnosticada') {
       setChronicConditions(['Nenhuma condição diagnosticada']);
@@ -129,7 +129,7 @@ export default function AnamnesisScreen() {
       const filtered = prev.filter((x) => x !== 'Nenhuma condição diagnosticada');
       return filtered.includes(c) ? filtered.filter((x) => x !== c) : [...filtered, c];
     });
-  };
+  }, []);
 
   const progressStyle = useAnimatedStyle(() => ({
     width: `${progress.value * 100}%`,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -63,30 +63,78 @@ const STATUS_CONFIG: Record<Status, { color: string; iconColor: string; bg: stri
   altered: { color: 'text-danger-500', iconColor: '#DC2626', bg: 'bg-danger-100 dark:bg-danger-900/40', icon: 'close', label: 'Alterado' },
 };
 
+const BiomarkerCardItem = memo(({
+  marker,
+  isExpanded,
+  onToggle,
+}: {
+  marker: Marker;
+  isExpanded: boolean;
+  onToggle: (name: string) => void;
+}) => {
+  const cfg = STATUS_CONFIG[marker.status];
+  return (
+    <Card className="p-0 overflow-hidden rounded-2xl" elevated={false}>
+      <Pressable
+        onPress={() => onToggle(marker.name)}
+        className="p-4 flex-row items-center justify-between active:bg-slate-100 dark:active:bg-slate-800"
+      >
+        <View className="flex-1 pr-3">
+          <Type weight="bold">{marker.name}</Type>
+          <View className="flex-row items-center gap-2 mt-1">
+            <Type variant="bodySmall" weight="bold">{marker.value}</Type>
+            <Type variant="caption" color="text-ink-400">
+              Ref: {marker.reference}
+            </Type>
+          </View>
+        </View>
+
+        <View className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 ${cfg.bg}`}>
+          <AppIcon name={cfg.icon} size={13} color={cfg.iconColor} />
+          <Type variant="caption" weight="bold" color={cfg.color}>{cfg.label}</Type>
+        </View>
+      </Pressable>
+
+      {isExpanded && (
+        <View className="px-4 pb-4 pt-1 bg-slate-50 dark:bg-cardDark border-t border-slate-100 dark:border-slate-800">
+          <Type variant="bodySmall" color="text-ink-600 dark:text-ink-300">
+            {marker.explanation}
+          </Type>
+        </View>
+      )}
+    </Card>
+  );
+});
+
+BiomarkerCardItem.displayName = 'BiomarkerCardItem';
+
 /**
  * Tela 10/14 — Resultado da Análise da IA (Módulo C: IA, Exames & Check-ins)
- * Tradução leiga acessível de laudo médico com tabela de biomarcadores,
- * avisos de conformidade médica (CFM/ANS) e conexão com telemedicina.
+ * Otimizada com subcomponentes memoizados e handlers desacoplados.
  */
 export default function ExamResultScreen() {
   const router = useRouter();
   const [expanded, setExpanded] = useState<string | null>(null);
   const hasCritical = MARKERS.some((m) => m.status === 'altered');
 
-  const toggleExpand = (name: string) => {
+  const toggleExpand = useCallback((name: string) => {
     safeHaptics.impact();
     setExpanded((curr) => (curr === name ? null : name));
-  };
+  }, []);
 
-  const handleShare = () => {
+  const handleShare = useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     Alert.alert('Compartilhar Laudo', 'Link seguro com validade de 24h gerado para envio ao seu médico.');
-  };
+  }, []);
+
+  const handleTelemed = useCallback(() => {
+    router.push('/card');
+  }, [router]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
       <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.replace('/(tabs)/home')} className="mr-3 p-1">
+        <Pressable onPress={() => router.replace('/(tabs)/home')} className="mr-3 p-1 active:opacity-70">
           <AppIcon name="arrow-back" size={24} color="#005C40" />
         </Pressable>
         <Type variant="h3" weight="bold">Laudo Descomplicado</Type>
@@ -141,48 +189,21 @@ export default function ExamResultScreen() {
         <Type variant="h3" weight="bold" className="mb-3">Biomarcadores Analisados</Type>
 
         <View className="gap-3 mb-6">
-          {MARKERS.map((m) => {
-            const isExp = expanded === m.name;
-            const cfg = STATUS_CONFIG[m.status];
-            return (
-              <Card key={m.name} className="p-0 overflow-hidden rounded-2xl" elevated={false}>
-                <Pressable
-                  onPress={() => toggleExpand(m.name)}
-                  className="p-4 flex-row items-center justify-between active:bg-slate-100 dark:active:bg-slate-800"
-                >
-                  <View className="flex-1 pr-3">
-                    <Type weight="bold">{m.name}</Type>
-                    <View className="flex-row items-center gap-2 mt-1">
-                      <Type variant="bodySmall" weight="bold">{m.value}</Type>
-                      <Type variant="caption" color="text-ink-400">
-                        Ref: {m.reference}
-                      </Type>
-                    </View>
-                  </View>
-
-                  <View className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 ${cfg.bg}`}>
-                    <AppIcon name={cfg.icon} size={13} color={cfg.iconColor} />
-                    <Type variant="caption" weight="bold" color={cfg.color}>{cfg.label}</Type>
-                  </View>
-                </Pressable>
-
-                {isExp && (
-                  <View className="px-4 pb-4 pt-1 bg-slate-50 dark:bg-cardDark border-t border-slate-100 dark:border-slate-800">
-                    <Type variant="bodySmall" color="text-ink-600 dark:text-ink-300">
-                      {m.explanation}
-                    </Type>
-                  </View>
-                )}
-              </Card>
-            );
-          })}
+          {MARKERS.map((m) => (
+            <BiomarkerCardItem
+              key={m.name}
+              marker={m}
+              isExpanded={expanded === m.name}
+              onToggle={toggleExpand}
+            />
+          ))}
         </View>
 
         {/* Ações Rápidas */}
         <View className="gap-3">
           <Button
             label="Falar com Médico na Telemedicina 24h"
-            onPress={() => router.push('/card')}
+            onPress={handleTelemed}
           />
           <Button
             label="Compartilhar Laudo com Especialista"

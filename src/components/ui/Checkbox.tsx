@@ -17,7 +17,7 @@ export interface CheckboxProps {
   accessibilityLabel?: string;
 }
 
-const Checkbox: React.FC<CheckboxProps> = ({
+export const CheckboxComponent: React.FC<CheckboxProps> = ({
   label,
   checked,
   onChange,
@@ -45,21 +45,21 @@ const Checkbox: React.FC<CheckboxProps> = ({
     transform: [{ scale: containerScale.value }],
   }));
 
-  const handlePressIn = () => {
+  const handlePressIn = React.useCallback(() => {
     if (disabled) return;
     containerScale.value = withSpring(0.98, { damping: 10, stiffness: 400 });
-  };
+  }, [disabled, containerScale]);
 
-  const handlePressOut = () => {
+  const handlePressOut = React.useCallback(() => {
     if (disabled) return;
     containerScale.value = withSpring(1, { damping: 10, stiffness: 400 });
-  };
+  }, [disabled, containerScale]);
 
-  const handlePress = () => {
+  const handlePress = React.useCallback(() => {
     if (disabled) return;
     safeHaptics.impact();
     onChange(!checked);
-  };
+  }, [disabled, checked, onChange]);
 
   const containerClasses = checked
     ? 'border-primary bg-primary/10 dark:bg-primary/20'
@@ -98,4 +98,5 @@ const Checkbox: React.FC<CheckboxProps> = ({
   );
 };
 
+export const Checkbox = React.memo(CheckboxComponent);
 export default Checkbox;

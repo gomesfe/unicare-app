@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -21,11 +21,15 @@ export interface FloatingBottomBarProps {
   onCenterPress: () => void;
 }
 
-const TabButton: React.FC<{
+const TabButton = memo(({
+  tab,
+  isActive,
+  onPress,
+}: {
   tab: TabItem;
   isActive: boolean;
   onPress: () => void;
-}> = ({ tab, isActive, onPress }) => {
+}) => {
   const { t } = useTranslation();
   const scale = useSharedValue(isActive ? 1.15 : 1);
 
@@ -47,7 +51,7 @@ const TabButton: React.FC<{
         safeHaptics.selection();
         onPress();
       }}
-      className="items-center px-3 py-1"
+      className="items-center px-3 py-1 active:opacity-75"
     >
       <Animated.View style={animatedStyle} className="items-center">
         <AppIcon name={iconName} size={22} color={isActive ? activeColor : inactiveColor} />
@@ -66,9 +70,11 @@ const TabButton: React.FC<{
       </Animated.View>
     </Pressable>
   );
-};
+});
 
-const CenterButton: React.FC<{ onPress: () => void }> = ({ onPress }) => {
+TabButton.displayName = 'TabButton';
+
+const CenterButton = memo(({ onPress }: { onPress: () => void }) => {
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -92,6 +98,7 @@ const CenterButton: React.FC<{ onPress: () => void }> = ({ onPress }) => {
         }}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
+        className="active:opacity-85"
       >
         <Animated.View 
           style={[{ elevation: 8 }, animatedStyle]} 
@@ -102,9 +109,11 @@ const CenterButton: React.FC<{ onPress: () => void }> = ({ onPress }) => {
       </Pressable>
     </View>
   );
-};
+});
 
-const FloatingBottomBar: React.FC<FloatingBottomBarProps> = ({
+CenterButton.displayName = 'CenterButton';
+
+export const FloatingBottomBarComponent: React.FC<FloatingBottomBarProps> = ({
   tabs,
   activeTab,
   onTabPress,
@@ -150,4 +159,5 @@ const FloatingBottomBar: React.FC<FloatingBottomBarProps> = ({
   );
 };
 
+export const FloatingBottomBar = memo(FloatingBottomBarComponent);
 export default FloatingBottomBar;

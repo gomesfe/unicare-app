@@ -3,7 +3,6 @@ import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Svg, Circle, Path, Polyline } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { AppIcon } from '@/src/components/ui/AppIcon';
@@ -30,9 +29,9 @@ export default function HomeScreen() {
   const userFullName = user?.name || 'Beneficiário Unimed';
   const userCardNumber = user?.unimedCardNumber || '0054 8291 0023 9910 0';
 
-  const handleNavigate = (widget: WidgetItem) => {
+  const handleNavigate = React.useCallback((widget: WidgetItem) => {
     if (isEditMode) return;
-    safeHaptics.impact();
+    safeHaptics.light();
     switch (widget.type) {
       case 'healthScore':
         router.push('/(tabs)/score');
@@ -53,9 +52,9 @@ export default function HomeScreen() {
         router.push('/card');
         break;
     }
-  };
+  }, [isEditMode, router]);
 
-  const renderWidgetContent = (widget: WidgetItem) => {
+  const renderWidgetContent = React.useCallback((widget: WidgetItem) => {
     const isSmall = widget.size === 'small';
     const isMedium = widget.size === 'medium';
     const isLarge = widget.size === 'large';
@@ -803,7 +802,7 @@ export default function HomeScreen() {
           </View>
         );
     }
-  };
+  }, [userFullName, userCardNumber]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
@@ -825,7 +824,7 @@ export default function HomeScreen() {
           {isEditMode ? (
             <Pressable
               onPress={() => {
-                safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+                safeHaptics.success();
                 setEditMode(false);
               }}
               className="bg-[#00995D] px-4 py-2 rounded-full shadow-md flex-row items-center gap-1.5"
@@ -845,7 +844,7 @@ export default function HomeScreen() {
               </Pressable>
               <Pressable
                 onPress={() => {
-                  safeHaptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
+                  safeHaptics.heavy();
                   toggleEditMode();
                 }}
                 className="w-10 h-10 rounded-full bg-white dark:bg-cardDark items-center justify-center border border-slate-200 dark:border-slate-800 shadow-sm"

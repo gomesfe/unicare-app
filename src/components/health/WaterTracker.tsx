@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useCallback, useMemo, memo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 import { safeHaptics } from '@/src/utils/haptics';
@@ -12,11 +12,15 @@ export interface WaterTrackerProps {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const Drop: React.FC<{
+const Drop = memo(({
+  filled,
+  index,
+  onPress,
+}: {
   filled: boolean;
   index: number;
   onPress: () => void;
-}> = ({ filled, index, onPress }) => {
+}) => {
   const scale = useSharedValue(1);
 
   useEffect(() => {
@@ -34,12 +38,12 @@ const Drop: React.FC<{
 
   return (
     <AnimatedPressable
-      entering={FadeIn.delay(index * 50)}
+      entering={FadeIn.delay(Math.min(index * 40, 400))}
       onPress={() => {
         safeHaptics.impact();
         onPress();
       }}
-      className={`rounded-xl p-2 items-center justify-center ${
+      className={`rounded-xl p-2 items-center justify-center active:opacity-75 ${
         filled
           ? 'bg-blue-100 dark:bg-blue-900/30'
           : 'bg-gray-100 dark:bg-gray-800'
@@ -49,9 +53,11 @@ const Drop: React.FC<{
       <Text className={`text-2xl ${!filled ? 'opacity-30' : ''}`}>💧</Text>
     </AnimatedPressable>
   );
-};
+});
 
-const WaterTracker: React.FC<WaterTrackerProps> = ({
+Drop.displayName = 'Drop';
+
+export const WaterTrackerComponent: React.FC<WaterTrackerProps> = ({
   glasses,
   total,
   onUpdate,
@@ -60,23 +66,21 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({
   
   // Use either the total from props, or min 15 to match design grid
   const dropsCount = Math.max(total, 15);
-  const drops = Array.from({ length: dropsCount }, (_, i) => i);
+  const drops = useMemo(() => Array.from({ length: dropsCount }, (_, i) => i), [dropsCount]);
 
-  const handlePress = (index: number) => {
+  const handlePress = useCallback((index: number) => {
     if (index < glasses) {
-      // Tapping a filled drop
       onUpdate(index);
     } else {
-      // Tapping an empty drop
       onUpdate(index + 1);
     }
-  };
+  }, [glasses, onUpdate]);
 
   return (
     <View className="w-full">
       <View className="flex-row items-center mb-4">
         <Text className="text-xl mr-2">💧</Text>
-        <Text className="text-base font-medium text-gray-700 dark:text-gray-300">
+        <Text className="text-base font-medium text-gray-700 dark:text-gray-300 font-inter">
           {t('waterTracker.progress', { current: glasses, total, defaultValue: `${glasses} de ${total} copos` })}
         </Text>
       </View>
@@ -94,4 +98,5 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({
   );
 };
 
+export const WaterTracker = memo(WaterTrackerComponent);
 export default WaterTracker;

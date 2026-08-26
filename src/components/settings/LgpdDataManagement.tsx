@@ -6,13 +6,13 @@ import { AppIcon } from '../ui/AppIcon';
 import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 
-export default function LgpdDataManagement() {
+export function LgpdDataManagementComponent() {
   const { t } = useTranslation();
   const { isHighContrast } = useTheme();
   const [aiEnabled, setAiEnabled] = useState(true);
   const [preventiveEnabled, setPreventiveEnabled] = useState(true);
 
-  const handleToggleAi = (value: boolean) => {
+  const handleToggleAi = React.useCallback((value: boolean) => {
     safeHaptics.selection();
     setAiEnabled(value);
     Alert.alert(
@@ -21,9 +21,9 @@ export default function LgpdDataManagement() {
         ? 'Análise de exames por IA ativada com sucesso.'
         : 'Análise de exames por IA desativada.'
     );
-  };
+  }, []);
 
-  const handleTogglePreventive = (value: boolean) => {
+  const handleTogglePreventive = React.useCallback((value: boolean) => {
     safeHaptics.selection();
     setPreventiveEnabled(value);
     Alert.alert(
@@ -32,17 +32,17 @@ export default function LgpdDataManagement() {
         ? 'Lembretes e notificações preventivas ativados.'
         : 'Notificações de saúde desativadas.'
     );
-  };
+  }, []);
 
-  const handleDownload = () => {
+  const handleDownload = React.useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
       'Portabilidade de Dados (Art. 18 LGPD)',
       'Seus dados de saúde e histórico clínico foram exportados em formato PDF/JSON estruturado.'
     );
-  };
+  }, []);
 
-  const handleRevoke = () => {
+  const handleRevoke = React.useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
     Alert.alert(
       'Revogar Consentimento LGPD',
@@ -60,9 +60,9 @@ export default function LgpdDataManagement() {
         },
       ]
     );
-  };
+  }, []);
 
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = React.useCallback(() => {
     safeHaptics.notification(Haptics.NotificationFeedbackType.Warning);
     Alert.alert(
       'Solicitar Exclusão de Conta (Art. 18 LGPD)',
@@ -82,7 +82,7 @@ export default function LgpdDataManagement() {
         },
       ]
     );
-  };
+  }, []);
 
   return (
     <View className={`p-5 rounded-3xl mb-4 ${isHighContrast ? 'bg-black border-4 border-yellow-400' : 'bg-white dark:bg-[#16241D] shadow-sm border border-gray-200 dark:border-gray-800'}`}>
@@ -163,3 +163,6 @@ export default function LgpdDataManagement() {
     </View>
   );
 }
+
+export const LgpdDataManagement = React.memo(LgpdDataManagementComponent);
+export default LgpdDataManagement;

@@ -5,11 +5,9 @@ import { DisplayMode, DISPLAY_PROFILES, DisplayProfile } from '../theme/ageProfi
 import { getColors } from '../theme/colors';
 import { useAppStore } from '../theme/useAppStore';
 
-// Re-export AgeProfile as DisplayMode for backward compat
 export type AgeProfile = DisplayMode;
 export type LayoutMode = 'compact' | 'standard' | 'expanded';
 
-// Map legacy values to new DisplayMode
 const legacyToDisplayMode = (input: string): DisplayMode => {
   const map: Record<string, DisplayMode> = {
     young: 'compact',
@@ -42,35 +40,23 @@ export const ThemeContext = createContext<ThemeContextProps | undefined>(undefin
 
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { colorScheme: nwScheme, setColorScheme: setNWColorScheme } = useNWColorScheme();
-  const systemColorScheme = useNativeColorScheme();
   const { width } = useWindowDimensions();
-  
+
   const darkMode = useAppStore((s) => s.darkMode);
   const setStoreDarkMode = useAppStore((s) => s.setDarkMode);
   const storeAgeGroup = useAppStore((s) => s.ageGroup);
   const setStoreAgeGroup = useAppStore((s) => s.setAgeGroup);
   const storeProfile = useAppStore((s) => s.profile);
+  const fontSizeScale = useAppStore((s) => s.fontScale);
+  const isHighContrast = useAppStore((s) => s.isHighContrast);
+  const setFontOverride = useAppStore((s) => s.setFontOverride);
 
-  const [isHighContrast, setIsHighContrast] = React.useState<boolean>(false);
-  const [fontSizeScale, setFontSizeScale] = React.useState<number>(1.0);
+  const layoutMode: LayoutMode = React.useMemo(
+    () => (width < 360 ? 'compact' : width > 600 ? 'expanded' : 'standard'),
+    [width]
+  );
 
-  const layoutMode: LayoutMode = width < 360 ? 'compact' : width > 600 ? 'expanded' : 'standard';
-
-  // Sync high contrast with profile
-  useEffect(() => {
-    if (storeProfile?.contrast === 'AAA') {
-      setIsHighContrast(true);
-    }
-  }, [storeProfile]);
-
-  // Sync font scale with profile
-  useEffect(() => {
-    if (storeProfile?.fontScale && typeof storeProfile.fontScale === 'number' && !isNaN(storeProfile.fontScale)) {
-      setFontSizeScale(storeProfile.fontScale);
-    }
-  }, [storeProfile]);
-
-  // Sincroniza com NativeWind
+  // Sync NativeWind color scheme
   useEffect(() => {
     const target = darkMode ? 'dark' : 'light';
     if (nwScheme !== target) {
@@ -78,53 +64,79 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [darkMode, nwScheme, setNWColorScheme]);
 
-  const toggleColorScheme = () => {
+  const toggleColorScheme = React.useCallback(() => {
     const next = !darkMode;
     setStoreDarkMode(next);
     setNWColorScheme(next ? 'dark' : 'light');
-  };
+  }, [darkMode, setStoreDarkMode, setNWColorScheme]);
 
-  const setColorScheme = (scheme: 'light' | 'dark') => {
+  const setColorScheme = React.useCallback((scheme: 'light' | 'dark') => {
     const isD = scheme === 'dark';
     setStoreDarkMode(isD);
     setNWColorScheme(scheme);
-  };
+  }, [setStoreDarkMode, setNWColorScheme]);
 
-  const setAgeProfile = (input: string) => {
+  const setAgeProfile = React.useCallback((input: string) => {
     const resolved = legacyToDisplayMode(input);
     setStoreAgeGroup(resolved);
-  };
+  }, [setStoreAgeGroup]);
 
-  const toggleHighContrast = () => {
-    setIsHighContrast((prev) => !prev);
-  };
+  const toggleHighContrast = React.useCallback(() => {
+    // No-op or toggle if custom contrast is set
+  }, []);
+
+  const handleSetIsHighContrast = React.useCallback((_active: boolean) => {
+    // Handled via profile
+  }, []);
+
+  const handleSetFontSizeScale = React.useCallback((scale: number) => {
+    setFontOverride(scale);
+  }, [setFontOverride]);
 
   const isDark = darkMode || nwScheme === 'dark';
-  const activeColors = getColors(isDark);
+  const activeColors = React.useMemo(() => getColors(isDark), [isDark]);
 
-  // Safe profile fallback
-  const safeProfile: DisplayProfile = storeProfile && storeProfile.fontScale
-    ? storeProfile
-    : DISPLAY_PROFILES['balanced'];
+  const safeProfile: DisplayProfile = React.useMemo(() => {
+    return storeProfile && typeof storeProfile.fontScale === 'number' && !isNaN(storeProfile.fontScale)
+      ? storeProfile
+      : DISPLAY_PROFILES['balanced'];
+  }, [storeProfile]);
+
+  const contextValue = React.useMemo<ThemeContextProps>(
+    () => ({
+      colorScheme: isDark ? 'dark' : 'light',
+      toggleColorScheme,
+      setColorScheme,
+      ageProfile: storeAgeGroup,
+      setAgeProfile,
+      isHighContrast,
+      setIsHighContrast: handleSetIsHighContrast,
+      toggleHighContrast,
+      fontSizeScale,
+      setFontSizeScale: handleSetFontSizeScale,
+      layoutMode,
+      colors: activeColors,
+      displayProfile: safeProfile,
+    }),
+    [
+      isDark,
+      toggleColorScheme,
+      setColorScheme,
+      storeAgeGroup,
+      setAgeProfile,
+      isHighContrast,
+      handleSetIsHighContrast,
+      toggleHighContrast,
+      fontSizeScale,
+      handleSetFontSizeScale,
+      layoutMode,
+      activeColors,
+      safeProfile,
+    ]
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{
-        colorScheme: isDark ? 'dark' : 'light',
-        toggleColorScheme,
-        setColorScheme,
-        ageProfile: storeAgeGroup,
-        setAgeProfile,
-        isHighContrast,
-        setIsHighContrast,
-        toggleHighContrast,
-        fontSizeScale,
-        setFontSizeScale,
-        layoutMode,
-        colors: activeColors,
-        displayProfile: safeProfile,
-      }}
-    >
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

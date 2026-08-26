@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Pressable, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -29,7 +29,7 @@ export default function ExamScannerScreen() {
   const [selectedUri, setSelectedUri] = useState<string | null>(null);
   const scanLine = useSharedValue(0);
 
-  const startAnalysis = (uri?: string) => {
+  const startAnalysis = useCallback((uri?: string) => {
     if (uri) setSelectedUri(uri);
     safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     setState('scanning');
@@ -43,9 +43,9 @@ export default function ExamScannerScreen() {
       safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
       router.replace('/exams/result');
     }, 3200);
-  };
+  }, [scanLine, router]);
 
-  const handleCamera = async () => {
+  const handleCamera = useCallback(async () => {
     try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (perm.granted) {
@@ -62,9 +62,9 @@ export default function ExamScannerScreen() {
       console.log('Camera picker fallback:', e);
     }
     startAnalysis();
-  };
+  }, [startAnalysis]);
 
-  const handleGallery = async () => {
+  const handleGallery = useCallback(async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
@@ -78,9 +78,9 @@ export default function ExamScannerScreen() {
       console.log('Gallery picker fallback:', e);
     }
     startAnalysis();
-  };
+  }, [startAnalysis]);
 
-  const handleDocument = async () => {
+  const handleDocument = useCallback(async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: ['application/pdf', 'image/*'],
@@ -93,7 +93,7 @@ export default function ExamScannerScreen() {
       console.log('Doc picker fallback:', e);
     }
     startAnalysis();
-  };
+  }, [startAnalysis]);
 
   return (
     <SafeAreaView className="flex-1 bg-white dark:bg-backgroundDark">
@@ -185,7 +185,7 @@ export default function ExamScannerScreen() {
   );
 }
 
-function ScanningLine({ progress }: { progress: SharedValue<number> }) {
+const ScanningLine = React.memo(({ progress }: { progress: SharedValue<number> }) => {
   const lineStyle = useAnimatedStyle(() => ({
     top: `${progress.value * 90}%`,
   }));
@@ -196,4 +196,6 @@ function ScanningLine({ progress }: { progress: SharedValue<number> }) {
       className="absolute left-0 right-0 h-1 bg-[#00995D] shadow-lg shadow-[#00995D]"
     />
   );
-}
+});
+
+ScanningLine.displayName = 'ScanningLine';

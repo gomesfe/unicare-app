@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, ScrollView, Pressable, Switch, Alert } from 'react-native';
+import { View, Text, ScrollView, Pressable, Switch, Alert } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
@@ -24,18 +23,16 @@ export default function SettingsScreen() {
     ageGroup,
     setAgeGroup,
     darkMode,
-    toggleDarkMode,
     fontOverride,
     setFontOverride,
     consent,
     setConsent,
   } = useAppStore();
 
-  const handleToggleTheme = () => {
-    safeHaptics.impact();
-    toggleDarkMode();
+  const handleToggleTheme = React.useCallback(() => {
+    safeHaptics.light();
     toggleColorScheme();
-  };
+  }, [toggleColorScheme]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
@@ -65,7 +62,7 @@ export default function SettingsScreen() {
               minimumValue={0.85}
               maximumValue={1.4}
               value={fontOverride ?? (AGE_PROFILES[ageGroup]?.fontScale || 1.0)}
-              onValueChange={(val) => setFontOverride(val)}
+              onSlidingComplete={(val) => setFontOverride(val)}
               minimumTrackTintColor="#00995D"
               maximumTrackTintColor="#E4E8EB"
             />
@@ -83,7 +80,7 @@ export default function SettingsScreen() {
                 <Pressable
                   key={g}
                   onPress={() => {
-                    safeHaptics.impact();
+                    safeHaptics.light();
                     setAgeGroup(g);
                   }}
                   className={`flex-1 py-2.5 rounded-xl items-center ${
@@ -92,13 +89,13 @@ export default function SettingsScreen() {
                       : 'bg-slate-100 dark:bg-slate-800'
                   }`}
                 >
-                  <Type
-                    variant="caption"
-                    weight="bold"
-                    color={ageGroup === g ? 'text-white dark:text-ink-900' : 'text-ink-500'}
+                  <Text
+                    className={`text-xs font-bold ${
+                      ageGroup === g ? 'text-white dark:text-ink-900' : 'text-slate-500 dark:text-slate-400'
+                    }`}
                   >
                     {g === 'compact' ? 'Compacto' : g === 'balanced' ? 'Equilibrado' : 'Ampliado'}
-                  </Type>
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -132,7 +129,7 @@ export default function SettingsScreen() {
             <Switch
               value={consent.aiProcessing}
               onValueChange={(v) => {
-                safeHaptics.impact();
+                safeHaptics.light();
                 setConsent({ aiProcessing: v, aiAnalysis: v });
               }}
               trackColor={{ true: '#00995D', false: '#E4E8EB' }}
@@ -142,7 +139,7 @@ export default function SettingsScreen() {
             <Switch
               value={consent.communications}
               onValueChange={(v) => {
-                safeHaptics.impact();
+                safeHaptics.light();
                 setConsent({ communications: v });
               }}
               trackColor={{ true: '#00995D', false: '#E4E8EB' }}
@@ -159,7 +156,7 @@ export default function SettingsScreen() {
               label="Baixar meus dados (Art. 18 LGPD)"
               variant="secondary"
               onPress={() => {
-                safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+                safeHaptics.success();
                 Alert.alert('Dados Exportados', 'Seu arquivo criptografado com os dados clínicos e exames foi enviado para seu e-mail.');
               }}
             />
@@ -167,7 +164,7 @@ export default function SettingsScreen() {
               label="Solicitar exclusão de conta e dados"
               variant="ghost"
               onPress={() => {
-                safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
+                safeHaptics.medium();
                 Alert.alert(
                   'Excluir Conta',
                   'Tem certeza que deseja solicitar a exclusão de todos os seus dados e laudos? Esta ação é irreversível.',
@@ -201,7 +198,7 @@ export default function SettingsScreen() {
             border
             danger
             onPress={() => {
-              safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
+              safeHaptics.medium();
               router.replace('/(auth)/login');
             }}
           />
@@ -258,7 +255,7 @@ function MenuRow({
   return (
     <Pressable
       onPress={() => {
-        safeHaptics.impact();
+        safeHaptics.light();
         if (onPress) onPress();
       }}
       className={`flex-row items-center justify-between py-3.5 ${

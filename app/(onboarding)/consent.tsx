@@ -28,7 +28,7 @@ export default function ConsentScreen() {
 
   const canProceed = termsAccepted && aiAccepted;
 
-  const handleAccept = () => {
+  const handleAccept = React.useCallback(() => {
     if (!canProceed) return;
     safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
     setConsent({
@@ -41,7 +41,26 @@ export default function ConsentScreen() {
       termsVersion: '2.0.0',
     });
     router.push('/(onboarding)/age-profile');
-  };
+  }, [canProceed, termsAccepted, aiAccepted, commsAccepted, setConsent, router]);
+
+  const handleTermsToggle = React.useCallback((val: boolean) => {
+    safeHaptics.impact();
+    setTermsAccepted(val);
+  }, []);
+
+  const handleAiToggle = React.useCallback((val: boolean) => {
+    safeHaptics.impact();
+    setAiAccepted(val);
+  }, []);
+
+  const handleCommsToggle = React.useCallback((val: boolean) => {
+    safeHaptics.impact();
+    setCommsAccepted(val);
+  }, []);
+
+  const closeModal = React.useCallback(() => {
+    setModalType(null);
+  }, []);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
@@ -110,10 +129,7 @@ export default function ConsentScreen() {
             <View className="pt-0.5 items-end justify-start" style={{ width: 52 }}>
               <Switch
                 value={termsAccepted}
-                onValueChange={(val) => {
-                  safeHaptics.impact();
-                  setTermsAccepted(val);
-                }}
+                onValueChange={handleTermsToggle}
                 trackColor={{ true: '#00995D', false: '#E2E8F0' }}
                 thumbColor="#FFFFFF"
               />
@@ -157,10 +173,7 @@ export default function ConsentScreen() {
             <View className="pt-0.5 items-end justify-start" style={{ width: 52 }}>
               <Switch
                 value={aiAccepted}
-                onValueChange={(val) => {
-                  safeHaptics.impact();
-                  setAiAccepted(val);
-                }}
+                onValueChange={handleAiToggle}
                 trackColor={{ true: '#00995D', false: '#E2E8F0' }}
                 thumbColor="#FFFFFF"
               />
@@ -185,10 +198,7 @@ export default function ConsentScreen() {
             <View className="pt-0.5 items-end justify-start" style={{ width: 52 }}>
               <Switch
                 value={commsAccepted}
-                onValueChange={(val) => {
-                  safeHaptics.impact();
-                  setCommsAccepted(val);
-                }}
+                onValueChange={handleCommsToggle}
                 trackColor={{ true: '#00995D', false: '#E2E8F0' }}
                 thumbColor="#FFFFFF"
               />
@@ -285,7 +295,7 @@ export default function ConsentScreen() {
               )}
             </ScrollView>
 
-            <Button label="Entendi e Fechar" onPress={() => setModalType(null)} />
+            <Button label="Entendi e Fechar" onPress={closeModal} />
           </View>
         </View>
       </Modal>

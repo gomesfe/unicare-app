@@ -15,7 +15,7 @@ export interface ProgressBarProps {
   className?: string;
 }
 
-const ProgressBar: React.FC<ProgressBarProps> = ({
+export const ProgressBarComponent: React.FC<ProgressBarProps> = ({
   progress,
   color = 'bg-accent',
   height = 8,
@@ -64,4 +64,5 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
   );
 };
 
+export const ProgressBar = React.memo(ProgressBarComponent);
 export default ProgressBar;

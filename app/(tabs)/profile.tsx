@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, memo } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -9,9 +9,64 @@ import { Card } from '@/src/components/ui/Card';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
 import { useAppStore } from '@/src/theme/useAppStore';
 
+const MenuItem = memo(({
+  icon,
+  label,
+  subtitle,
+  border,
+  danger,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  subtitle: string;
+  border?: boolean;
+  danger?: boolean;
+  onPress: () => void;
+}) => {
+  return (
+    <Pressable
+      onPress={() => {
+        safeHaptics.impact();
+        onPress();
+      }}
+      className={`flex-row items-center p-4 active:bg-slate-100 dark:active:bg-slate-800/60 ${
+        border ? 'border-t border-slate-100 dark:border-slate-800' : ''
+      }`}
+    >
+      <View
+        className={`w-10 h-10 rounded-2xl items-center justify-center mr-3 ${
+          danger
+            ? 'bg-danger-100 dark:bg-danger-900/30'
+            : 'bg-slate-100 dark:bg-slate-800'
+        }`}
+      >
+        <AppIcon
+          name={icon}
+          size={20}
+          color={danger ? '#EF4444' : '#00995D'}
+        />
+      </View>
+      <View className="flex-1">
+        <Type
+          variant="bodySmall"
+          weight="bold"
+          color={danger ? 'text-danger-500' : 'text-ink-900 dark:text-white'}
+        >
+          {label}
+        </Type>
+        <Type variant="caption" color="text-ink-400">{subtitle}</Type>
+      </View>
+      <AppIcon name="chevron-right" size={18} color="#94A3B8" />
+    </Pressable>
+  );
+});
+
+MenuItem.displayName = 'MenuItem';
+
 /**
  * Tela 11/14 — Perfil do Usuário (Módulo C)
- * Design moderno iOS com atalhos para todas as telas do sistema.
+ * Design moderno iOS com subcomponentes memoizados.
  */
 export default function ProfileTabScreen() {
   const router = useRouter();
@@ -25,6 +80,11 @@ export default function ProfileTabScreen() {
   const userSubtitle = user?.planName
     ? `${user.planName}${user.cpf ? ` · ${user.cpf}` : ''}`
     : 'Plano Unimed Nacional · Beneficiário';
+
+  const handleLogout = useCallback(() => {
+    safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
+    router.replace('/(auth)/login');
+  }, [router]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
@@ -107,10 +167,7 @@ export default function ProfileTabScreen() {
             subtitle="Voltar para a tela de login"
             border
             danger
-            onPress={() => {
-              safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
-              router.replace('/(auth)/login');
-            }}
+            onPress={handleLogout}
           />
         </Card>
 
@@ -119,58 +176,5 @@ export default function ProfileTabScreen() {
         </Type>
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function MenuItem({
-  icon,
-  label,
-  subtitle,
-  border,
-  danger,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  subtitle: string;
-  border?: boolean;
-  danger?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={() => {
-        safeHaptics.impact();
-        onPress();
-      }}
-      className={`flex-row items-center p-4 active:bg-slate-100 dark:active:bg-slate-800/60 ${
-        border ? 'border-t border-slate-100 dark:border-slate-800' : ''
-      }`}
-    >
-      <View
-        className={`w-10 h-10 rounded-2xl items-center justify-center mr-3 ${
-          danger
-            ? 'bg-danger-100 dark:bg-danger-900/30'
-            : 'bg-slate-100 dark:bg-slate-800'
-        }`}
-      >
-        <AppIcon
-          name={icon}
-          size={20}
-          color={danger ? '#EF4444' : '#00995D'}
-        />
-      </View>
-      <View className="flex-1">
-        <Type
-          variant="bodySmall"
-          weight="bold"
-          color={danger ? 'text-danger-500' : 'text-ink-900 dark:text-white'}
-        >
-          {label}
-        </Type>
-        <Type variant="caption" color="text-ink-400">{subtitle}</Type>
-      </View>
-      <AppIcon name="chevron-right" size={18} color="#94A3B8" />
-    </Pressable>
   );
 }

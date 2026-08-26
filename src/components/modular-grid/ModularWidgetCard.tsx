@@ -54,7 +54,7 @@ const TINT_STYLES: Record<CardTint, { light: string; dark: string; border: strin
  * 4. Pan Gesture de Arraste e Reordenação com Layout Transitions
  * 5. Botão de exclusão animado
  */
-export const ModularWidgetCard: React.FC<ModularWidgetCardProps> = ({
+export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
   widget,
   index,
   isEditMode,
@@ -333,3 +333,6 @@ export const ModularWidgetCard: React.FC<ModularWidgetCardProps> = ({
     </Animated.View>
   );
 };
+
+export const ModularWidgetCard = React.memo(ModularWidgetCardComponent);
+export default ModularWidgetCard;

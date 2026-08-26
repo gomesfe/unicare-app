@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { View, TextInput, ScrollView, TouchableOpacity, Platform, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -42,11 +42,7 @@ export default function LoginScreen() {
   const [biometricTypeLabel, setBiometricTypeLabel] = useState('Biometria');
   const [biometricIcon, setBiometricIcon] = useState<IconName>('lock');
 
-  useEffect(() => {
-    checkBiometrics();
-  }, []);
-
-  const checkBiometrics = async () => {
+  const checkBiometrics = useCallback(async () => {
     try {
       const compatible = await LocalAuthentication.hasHardwareAsync();
       const enrolled = await LocalAuthentication.isEnrolledAsync();
@@ -86,9 +82,13 @@ export default function LoginScreen() {
     } catch (e) {
       console.log('Erro ao verificar biometria:', e);
     }
-  };
+  }, []);
 
-  const handleBiometricAuth = async () => {
+  useEffect(() => {
+    checkBiometrics();
+  }, [checkBiometrics]);
+
+  const handleBiometricAuth = useCallback(async () => {
     try {
       safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -115,9 +115,9 @@ export default function LoginScreen() {
     } catch (err) {
       console.log('Biometric error:', err);
     }
-  };
+  }, [onboardingDone, router]);
 
-  const handleLoginSubmit = () => {
+  const handleLoginSubmit = useCallback(() => {
     if (!identifier.trim()) {
       Alert.alert('Campo Obrigatório', 'Por favor, informe seu CPF ou E-mail para entrar.');
       return;
@@ -145,9 +145,9 @@ export default function LoginScreen() {
         router.push('/(onboarding)/consent');
       }
     }, 400);
-  };
+  }, [identifier, loginPassword, onboardingDone, setUser, router]);
 
-  const handleSignupSubmit = () => {
+  const handleSignupSubmit = useCallback(() => {
     if (!name.trim()) {
       Alert.alert('Campo Obrigatório', 'Por favor, digite seu nome completo.');
       return;
@@ -177,7 +177,7 @@ export default function LoginScreen() {
       });
       router.push('/(onboarding)/consent');
     }, 400);
-  };
+  }, [name, email, cpf, signupPassword, confirmPassword, setUser, router]);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">

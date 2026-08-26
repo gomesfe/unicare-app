@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { SafeAreaView, ScrollView, View, Text, Pressable, Modal, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/src/components/ui/Card';
@@ -11,7 +10,7 @@ import InputField from '@/src/components/ui/InputField';
 import { AppIcon } from '@/src/components/ui/AppIcon';
 import { Medication } from '@/src/data/mockData';
 
-const MedicationCard: React.FC<{ med: Medication; onToggle: (id: string) => void }> = ({ med, onToggle }) => {
+const MedicationCard = memo(({ med, onToggle }: { med: Medication; onToggle: (id: string) => void }) => {
   return (
     <Card className={`mb-3 flex-row items-center rounded-2xl border ${med.takenToday ? 'border-[#00995D]/30 bg-slate-100/80 dark:bg-slate-800/80' : 'border-slate-200 dark:border-slate-800'}`}>
       <View className="flex-1">
@@ -27,22 +26,28 @@ const MedicationCard: React.FC<{ med: Medication; onToggle: (id: string) => void
       </View>
       <Pressable 
         onPress={() => {
-          safeHaptics.impact();
+          safeHaptics.light();
           onToggle(med.id);
         }}
-        className={`w-10 h-10 rounded-full items-center justify-center border-2 ${med.takenToday ? 'bg-[#00995D] border-[#00995D]' : 'border-slate-300 dark:border-slate-600'}`}
+        className={`w-10 h-10 rounded-full items-center justify-center border-2 active:opacity-75 ${med.takenToday ? 'bg-[#00995D] border-[#00995D]' : 'border-slate-300 dark:border-slate-600'}`}
       >
         {med.takenToday && <AppIcon name="check" size={18} color="#FFFFFF" />}
       </Pressable>
     </Card>
   );
-};
+});
 
-const AddMedicationSheet: React.FC<{
+MedicationCard.displayName = 'MedicationCard';
+
+const AddMedicationSheet = memo(({
+  visible,
+  onClose,
+  onAdd,
+}: {
   visible: boolean;
   onClose: () => void;
   onAdd: (med: Medication) => void;
-}> = ({ visible, onClose, onAdd }) => {
+}) => {
   const [name, setName] = useState('');
   const [dosage, setDosage] = useState('');
   const [time, setTime] = useState('08:00');
@@ -52,7 +57,7 @@ const AddMedicationSheet: React.FC<{
       Alert.alert('Campo Obrigatório', 'Por favor, informe o nome do medicamento.');
       return;
     }
-    safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+    safeHaptics.success();
     onAdd({
       id: Date.now().toString(),
       name: name.trim(),
@@ -76,7 +81,7 @@ const AddMedicationSheet: React.FC<{
         <View className="bg-white dark:bg-cardDark rounded-t-3xl p-6 h-3/4">
           <View className="flex-row justify-between items-center mb-6">
             <Type variant="h2" weight="bold">Novo Medicamento</Type>
-            <Pressable onPress={onClose}><AppIcon name="close" size={22} color="#64748B" /></Pressable>
+            <Pressable onPress={onClose} className="p-1 active:opacity-70"><AppIcon name="close" size={22} color="#64748B" /></Pressable>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
             <InputField label="Nome do medicamento" placeholder="Ex: Losartana" value={name} onChangeText={setName} className="mb-4" />
@@ -89,7 +94,9 @@ const AddMedicationSheet: React.FC<{
       </View>
     </Modal>
   );
-};
+});
+
+AddMedicationSheet.displayName = 'AddMedicationSheet';
 
 export default function MedicationsScreen() {
   const { t } = useTranslation();
@@ -98,18 +105,27 @@ export default function MedicationsScreen() {
   const [meds, setMeds] = useState<Medication[]>([]);
   const [showAddSheet, setShowAddSheet] = useState(false);
 
-  const toggleMed = (id: string) => {
-    setMeds(prev => prev.map(m => m.id === id ? { ...m, takenToday: !m.takenToday } : m));
-  };
+  const toggleMed = useCallback((id: string) => {
+    setMeds((prev) => prev.map((m) => m.id === id ? { ...m, takenToday: !m.takenToday } : m));
+  }, []);
 
-  const handleAddMedication = (newMed: Medication) => {
-    setMeds(prev => [newMed, ...prev]);
-  };
+  const handleAddMedication = useCallback((newMed: Medication) => {
+    setMeds((prev) => [newMed, ...prev]);
+  }, []);
+
+  const openAddSheet = useCallback(() => {
+    safeHaptics.light();
+    setShowAddSheet(true);
+  }, []);
+
+  const closeAddSheet = useCallback(() => {
+    setShowAddSheet(false);
+  }, []);
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
       <View className="flex-row items-center px-6 py-4">
-        <Pressable onPress={() => router.back()} className="w-10 h-10 bg-white dark:bg-cardDark rounded-full items-center justify-center mr-3 border border-slate-200 dark:border-slate-700 shadow-sm">
+        <Pressable onPress={() => router.back()} className="w-10 h-10 bg-white dark:bg-cardDark rounded-full items-center justify-center mr-3 border border-slate-200 dark:border-slate-700 shadow-sm active:opacity-70">
           <AppIcon name="arrow-back" size={20} color="#005C40" />
         </Pressable>
         <View>
@@ -131,10 +147,7 @@ export default function MedicationsScreen() {
               Cadastre suas medicações contínuas ou temporárias para receber lembretes no horário certo.
             </Type>
             <Pressable
-              onPress={() => {
-                safeHaptics.impact();
-                setShowAddSheet(true);
-              }}
+              onPress={openAddSheet}
               className="bg-[#00995D] px-6 py-3 rounded-full flex-row items-center gap-2 shadow-sm active:opacity-80"
             >
               <AppIcon name="add" size={18} color="#FFFFFF" />
@@ -160,10 +173,7 @@ export default function MedicationsScreen() {
 
       <View className="absolute bottom-8 right-6">
         <Pressable 
-          onPress={() => {
-            safeHaptics.impact();
-            setShowAddSheet(true);
-          }}
+          onPress={openAddSheet}
           className="bg-[#00995D] flex-row items-center px-6 py-4 rounded-full shadow-lg shadow-[#00995D]/30 active:opacity-80"
           style={{ elevation: 5 }}
         >
@@ -174,7 +184,7 @@ export default function MedicationsScreen() {
 
       <AddMedicationSheet
         visible={showAddSheet}
-        onClose={() => setShowAddSheet(false)}
+        onClose={closeAddSheet}
         onAdd={handleAddMedication}
       />
     </SafeAreaView>
