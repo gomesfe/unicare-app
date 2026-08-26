@@ -88,7 +88,7 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
     const dims = getWidgetDimensions(size, metrics);
     dragWidth.value = withSpring(dims.width, { damping: 18, stiffness: 140 });
     dragHeight.value = withSpring(dims.height, { damping: 18, stiffness: 140 });
-  }, [size, metrics]);
+  }, [size, metrics, dragWidth, dragHeight]);
 
   // Efeito Jiggle no Modo de Edição
   useEffect(() => {
@@ -117,14 +117,18 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
         );
       }, phase);
 
-      return () => clearTimeout(timeout);
+      return () => {
+        clearTimeout(timeout);
+        cancelAnimation(rotation);
+        cancelAnimation(transX);
+      };
     } else {
       cancelAnimation(rotation);
       cancelAnimation(transX);
       rotation.value = withTiming(0, { duration: 140 });
       transX.value = withTiming(0, { duration: 140 });
     }
-  }, [isEditMode, index]);
+  }, [isEditMode, index, rotation, transX]);
 
   const triggerHaptic = (type: 'medium' | 'heavy' | 'selection') => {
     if (type === 'heavy') safeHaptics.impact(Haptics.ImpactFeedbackStyle.Heavy);

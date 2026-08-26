@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { View, Pressable, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   withRepeat,
   withTiming,
+  cancelAnimation,
   FadeIn,
   SharedValue,
 } from 'react-native-reanimated';
@@ -28,6 +29,15 @@ export default function ExamScannerScreen() {
   const [state, setState] = useState<ScanState>('idle');
   const [selectedUri, setSelectedUri] = useState<string | null>(null);
   const scanLine = useSharedValue(0);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    const timeouts = timeoutsRef.current;
+    return () => {
+      timeouts.forEach(clearTimeout);
+      cancelAnimation(scanLine);
+    };
+  }, [scanLine]);
 
   const startAnalysis = useCallback((uri?: string) => {
     if (uri) setSelectedUri(uri);
@@ -35,14 +45,16 @@ export default function ExamScannerScreen() {
     setState('scanning');
     scanLine.value = withRepeat(withTiming(1, { duration: 1200 }), -1, true);
 
-    setTimeout(() => {
-      setState('analyzing');
-    }, 1800);
-
-    setTimeout(() => {
-      safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
-      router.replace('/exams/result');
-    }, 3200);
+    timeoutsRef.current.push(
+      setTimeout(() => {
+        setState('analyzing');
+      }, 1800),
+      setTimeout(() => {
+        cancelAnimation(scanLine);
+        safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+        router.replace('/exams/result');
+      }, 3200)
+    );
   }, [scanLine, router]);
 
   const handleCamera = useCallback(async () => {

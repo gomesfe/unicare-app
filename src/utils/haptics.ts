@@ -12,37 +12,37 @@ export const safeHaptics = {
   /** Light impact feedback */
   light: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); } catch (_) {}
+    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); } catch {}
   },
   /** Medium impact feedback */
   medium: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); } catch (_) {}
+    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); } catch {}
   },
   /** Heavy impact feedback */
   heavy: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}); } catch (_) {}
+    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}); } catch {}
   },
   /** Selection tick */
   selection: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.selectionAsync().catch(() => {}); } catch (_) {}
+    try { Haptics.selectionAsync().catch(() => {}); } catch {}
   },
   /** Success notification */
   success: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } catch (_) {}
+    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } catch {}
   },
   /** Warning notification */
   warning: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); } catch (_) {}
+    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); } catch {}
   },
   /** Error notification */
   error: () => {
     if (Platform.OS === 'web') return;
-    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {}); } catch (_) {}
+    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {}); } catch {}
   },
   /**
    * Backward-compatible impact — accepts optional ImpactFeedbackStyle argument.
@@ -50,7 +50,7 @@ export const safeHaptics = {
    */
   impact: (..._args: any[]) => {
     if (Platform.OS === 'web') return;
-    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); } catch (_) {}
+    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); } catch {}
   },
   /**
    * Backward-compatible notification — accepts optional NotificationFeedbackType argument.
@@ -58,6 +58,6 @@ export const safeHaptics = {
    */
   notification: (..._args: any[]) => {
     if (Platform.OS === 'web') return;
-    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } catch (_) {}
+    try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } catch {}
   },
 };

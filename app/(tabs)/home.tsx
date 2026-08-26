@@ -57,7 +57,6 @@ export default function HomeScreen() {
   const renderWidgetContent = React.useCallback((widget: WidgetItem) => {
     const isSmall = widget.size === 'small';
     const isMedium = widget.size === 'medium';
-    const isLarge = widget.size === 'large';
 
     switch (widget.type) {
       // 1. HEALTH SCORE

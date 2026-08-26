@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import ProgressBar from '../ui/ProgressBar';
+import { ProgressBar } from '../ui/ProgressBar';
 import { AppIcon } from '../ui/AppIcon';
 
 export const ActiveChallengeModule: React.FC = () => {

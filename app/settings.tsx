@@ -19,15 +19,13 @@ import { AGE_PROFILES, AgeGroup } from '@/src/theme/ageProfiles';
 export default function SettingsScreen() {
   const router = useRouter();
   const { toggleColorScheme } = useTheme();
-  const {
-    ageGroup,
-    setAgeGroup,
-    darkMode,
-    fontOverride,
-    setFontOverride,
-    consent,
-    setConsent,
-  } = useAppStore();
+  const ageGroup = useAppStore((s) => s.ageGroup);
+  const setAgeGroup = useAppStore((s) => s.setAgeGroup);
+  const darkMode = useAppStore((s) => s.darkMode);
+  const fontOverride = useAppStore((s) => s.fontOverride);
+  const setFontOverride = useAppStore((s) => s.setFontOverride);
+  const consent = useAppStore((s) => s.consent);
+  const setConsent = useAppStore((s) => s.setConsent);
 
   const handleToggleTheme = React.useCallback(() => {
     safeHaptics.light();

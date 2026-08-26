@@ -4,12 +4,10 @@ import QRCodeView from './QRCodeView';
 import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
-import { useTranslation } from 'react-i18next';
 import { virtualCardInfo } from '@/src/data/mockData';
 import { AppIcon } from '../ui/AppIcon';
 
 export default function UnimedVirtualCard() {
-  const { t } = useTranslation();
   const [flipped, setFlipped] = useState(false);
   const [hideDetails, setHideDetails] = useState(false);
   const rotation = useSharedValue(0);

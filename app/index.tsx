@@ -17,7 +17,7 @@ export default function IndexScreen() {
     } else {
       router.replace('/welcome');
     }
-  }, [onboardingDone]);
+  }, [onboardingDone, router]);
 
   return (
     <View className="flex-1 bg-[#01905C] items-center justify-center">

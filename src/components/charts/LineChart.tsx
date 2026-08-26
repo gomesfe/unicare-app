@@ -35,13 +35,21 @@ export const LineChart: React.FC<LineChartProps> = memo(({
   showDots = true,
   showArea = true,
 }) => {
-  if (!data || data.length === 0) return null;
-
+  const hasData = !!data && data.length > 0;
   const chartWidth = width - PADDING.left - PADDING.right;
   const chartHeight = height - PADDING.top - PADDING.bottom;
 
   // Memoize geometry and SVG paths
-  const chartGeometry = useMemo(() => {
+  const chartGeometry = useMemo((): {
+    points: { x: number; y: number; date: string }[];
+    pathString: string;
+    areaPathString: string;
+    gridLines: { tick: number; y: number }[];
+  } => {
+    if (!hasData) {
+      return { points: [], pathString: '', areaPathString: '', gridLines: [] };
+    }
+
     const dataLen = data.length;
     const divisor = Math.max(dataLen - 1, 1);
 
@@ -86,7 +94,7 @@ export const LineChart: React.FC<LineChartProps> = memo(({
       areaPathString,
       gridLines,
     };
-  }, [data, chartWidth, chartHeight, showArea]);
+  }, [data, chartWidth, chartHeight, showArea, hasData]);
 
   // Animation on UI thread
   const progress = useSharedValue(0);
@@ -104,6 +112,8 @@ export const LineChart: React.FC<LineChartProps> = memo(({
       width: width * progress.value,
     };
   });
+
+  if (!hasData) return null;
 
   return (
     <View style={{ width, height }}>

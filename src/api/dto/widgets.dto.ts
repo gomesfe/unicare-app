@@ -23,10 +23,10 @@ export interface DashboardLayoutDto {
 }
 
 export interface SaveWidgetLayoutDto {
-  widgets: Array<{
+  widgets: {
     id: string;
     size: WidgetSize;
     order: number;
     isVisible: boolean;
-  }>;
+  }[];
 }

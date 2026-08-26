@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useTransition, memo, useMemo } from 'react';
+import React, { useState, useCallback, memo, useMemo } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Svg, Circle } from 'react-native-svg';
@@ -164,9 +164,7 @@ MiniProgressCircle.displayName = 'MiniProgressCircle';
 export default function ActionPlanScreen() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>('food');
-  const [optimisticTab, setOptimisticTab] = useState<Tab>('food');
   const [tasks, setTasks] = useState(INITIAL_TASKS);
-  const [, startTransition] = useTransition();
 
   const toggleTask = useCallback((tKey: Tab, id: string) => {
     safeHaptics.impact();
@@ -178,10 +176,7 @@ export default function ActionPlanScreen() {
 
   const handleTabChange = useCallback((newTab: Tab) => {
     safeHaptics.impact();
-    setOptimisticTab(newTab);
-    startTransition(() => {
-      setTab(newTab);
-    });
+    setTab(newTab);
   }, []);
 
   const currentTasks = useMemo(() => tasks[tab] || [], [tasks, tab]);
@@ -249,7 +244,7 @@ export default function ActionPlanScreen() {
             <ActionPlanTabButton
               key={t.key}
               item={t}
-              isActive={optimisticTab === t.key}
+              isActive={tab === t.key}
               onPress={handleTabChange}
             />
           ))}

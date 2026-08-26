@@ -56,6 +56,8 @@ export const AppleWidgetContainerComponent: React.FC<AppleWidgetContainerProps> 
       cancelAnimation(rotation);
       rotation.value = withTiming(0, { duration: 150 });
     }
+
+    return () => cancelAnimation(rotation);
   }, [isEditMode, id, rotation]);
 
   const animatedStyle = useAnimatedStyle(() => ({

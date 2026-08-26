@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import HealthScoreGauge from '../health/HealthScoreGauge';
+import { HealthScoreGauge } from '../health/HealthScoreGauge';
 import { healthScore } from '@/src/data/mockData';
 import { AppIcon } from '../ui/AppIcon';
 

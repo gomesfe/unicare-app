@@ -1,5 +1,5 @@
 import { Dimensions } from 'react-native';
-import { WidgetSize, GridMetrics, RectLayout } from './types';
+import { WidgetSize, GridMetrics } from './types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 

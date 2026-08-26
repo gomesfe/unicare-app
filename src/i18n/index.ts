@@ -18,6 +18,7 @@ const getDeviceLanguage = () => {
   return 'pt-BR';
 };
 
+// eslint-disable-next-line import/no-named-as-default-member -- official i18next chaining API
 i18n
   .use(initReactI18next)
   .init({

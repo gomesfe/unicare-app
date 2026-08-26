@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, useRouter } from 'expo-router';
-import FloatingBottomBar from '@/src/components/navigation/FloatingBottomBar';
+import { FloatingBottomBar } from '@/src/components/navigation/FloatingBottomBar';
 import { useTranslation } from 'react-i18next';
 
 export default function TabLayout() {

@@ -17,7 +17,8 @@ import { useAppStore } from '@/src/theme/useAppStore';
  */
 export default function ConsentScreen() {
   const router = useRouter();
-  const { consent, setConsent } = useAppStore();
+  const consent = useAppStore((s) => s.consent);
+  const setConsent = useAppStore((s) => s.setConsent);
 
   const [termsAccepted, setTermsAccepted] = useState(consent.termsAndPrivacy);
   const [aiAccepted, setAiAccepted] = useState(consent.aiProcessing);

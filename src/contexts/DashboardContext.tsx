@@ -82,7 +82,7 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
         }
-      } catch (e) {}
+      } catch {}
       return updated;
     });
   }, []);
@@ -108,7 +108,7 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(newModules));
         }
-      } catch (e) {}
+      } catch {}
       return newModules;
     });
   }, []);
@@ -120,7 +120,7 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
         }
-      } catch (e) {}
+      } catch {}
       return updated;
     });
   }, []);
@@ -132,7 +132,7 @@ export const DashboardProvider: React.FC<{ children: ReactNode }> = ({ children 
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
         }
-      } catch (e) {}
+      } catch {}
       return updated;
     });
   }, []);

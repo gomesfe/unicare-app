@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 import { AppIcon } from '../ui/AppIcon';
 
 export const MedicationWidgetModule: React.FC = () => {
-  const router = useRouter();
   const [taken, setTaken] = useState(2);
   const total = 4;
 
