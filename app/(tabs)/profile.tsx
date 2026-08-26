@@ -31,14 +31,14 @@ const MenuItem = memo(({
         onPress();
       }}
       className={`flex-row items-center p-4 active:bg-slate-100 dark:active:bg-slate-800/60 ${
-        border ? 'border-t border-slate-100 dark:border-slate-800' : ''
+        border ? 'border-t border-slate-100 dark:border-borderDark' : ''
       }`}
     >
       <View
         className={`w-10 h-10 rounded-2xl items-center justify-center mr-3 ${
           danger
             ? 'bg-danger-100 dark:bg-danger-900/30'
-            : 'bg-slate-100 dark:bg-slate-800'
+            : 'bg-slate-100 dark:bg-cardDark'
         }`}
       >
         <AppIcon
@@ -102,7 +102,7 @@ export default function ProfileTabScreen() {
           <Type variant="bodySmall" color="text-ink-500" className="mt-0.5">
             {userSubtitle}
           </Type>
-          <View className="mt-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
+          <View className="mt-2 bg-slate-100 dark:bg-cardDark px-3 py-1 rounded-full ">
             <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
               {profile?.label || 'Modo Equilibrado'}
             </Type>

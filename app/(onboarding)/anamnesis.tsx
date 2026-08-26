@@ -289,7 +289,7 @@ export default function AnamnesisScreen() {
       </ScrollView>
 
       {/* Bottom Navigation */}
-      <View className="px-6 pb-6 pt-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-backgroundDark gap-2">
+      <View className="px-6 pb-6 pt-3 border-t bg-white dark:bg-backgroundDark gap-2">
         <Button
           label={step === STEPS.length - 1 ? 'Concluir Anamnese' : 'Avançar'}
           onPress={goNext}
@@ -327,7 +327,7 @@ function FormInput({
       <TouchableOpacity
         activeOpacity={1}
         onPress={() => inputRef.current?.focus()}
-        className="border border-slate-200 dark:border-slate-700 rounded-2xl px-4 bg-white dark:bg-cardDark"
+        className="rounded-2xl px-4 bg-slate-100 dark:bg-cardDark2"
         style={{
           minHeight: multiline ? 80 : 52,
           justifyContent: multiline ? 'flex-start' : 'center',
@@ -355,10 +355,10 @@ function SelectCard({ label, selected, onPress }: { label: string; selected: boo
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={onPress}
-      className={`p-4 rounded-2xl border-2 flex-row items-center justify-between ${
+      className={`p-4 rounded-2xl flex-row items-center justify-between ${
         selected
-          ? 'border-[#00995D] bg-white dark:bg-cardDark shadow-sm'
-          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-cardDark'
+          ? 'border-2 border-[#00995D] bg-white dark:bg-cardDark shadow-sm'
+          : 'bg-white dark:bg-cardDark shadow-sm shadow-black/5'
       }`}
     >
       <Type weight={selected ? 'bold' : 'regular'}>{label}</Type>
@@ -378,10 +378,10 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={onPress}
-      className={`px-4 py-2.5 rounded-full border ${
+      className={`px-4 py-2.5 rounded-full ${
         active
-          ? 'bg-[#00995D] border-[#00995D]'
-          : 'bg-white dark:bg-cardDark border-slate-200 dark:border-slate-700'
+          ? 'bg-[#00995D]'
+          : 'bg-white dark:bg-cardDark shadow-sm shadow-black/5'
       }`}
     >
       <Type

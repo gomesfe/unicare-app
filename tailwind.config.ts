@@ -32,7 +32,9 @@ module.exports = {
         },
         ink: {
           900: '#0F172A',
+          800: '#1E293B',
           700: '#334155',
+          600: '#475569',
           500: '#64748B',
           300: '#94A3B8',
           100: '#E2E8F0',
@@ -42,7 +44,7 @@ module.exports = {
         bg: '#FFFFFF',
 
         // Cores neutras limpas (sem fundo esverdeado)
-        primary: '#00995D',
+        primary: { DEFAULT: '#00995D', dark: '#005C40' },
         primaryDark: '#005C40',
         accent: '#B1D34B',
         accentText: '#0F172A',
@@ -51,25 +53,45 @@ module.exports = {
         alertBgDark: '#291804',
         alertTextDark: '#FDE68A',
         background: '#FFFFFF',
-        backgroundDark: '#0B0F17', // Dark neutro e elegante (sem tom verde)
+        // Dark mode "OLED-like": preto profundo real, não cinza-azulado
+        backgroundDark: '#000000',
         card: '#FFFFFF',
-        cardDark: '#151D2A', // Card dark neutro e moderno
+        cardDark: '#1C1C1E', // Superfície elevada nível 1 (padrão iOS dark)
+        cardDark2: '#2C2C2E', // Superfície elevada nível 2 (cards aninhados, inputs)
+        borderDark: '#38383A',
         orangeAlert: '#F47920',
+        yellow: { pastel: '#FEF08A' },
+        pink: { pastel: '#FBCFE8' },
+        blue: { pastel: '#BAE6FD' },
+        purple: { pastel: '#E9D5FF' },
         yellowPastel: '#FEF08A',
         pinkPastel: '#FBCFE8',
         bluePastel: '#BAE6FD',
         purplePastel: '#E9D5FF',
+        // Acentos de gamificação/dados — usar sempre estes tons (nunca hex soltos)
+        accents: {
+          orange: '#EA580C',
+          yellow: '#F59E0B',
+          pink: '#EC4899',
+          purple: '#8B5CF6',
+          citrus: '#B1D34B',
+        },
       },
       borderRadius: {
+        // Design system: 2 raios padrão para todo o app (casa com
+        // DISPLAY_PROFILES.balanced.cornerRadius em src/theme/ageProfiles.ts)
+        DEFAULT: '18px',
+        card: '18px',
         xl2: '28px',
-        card: '24px',
+        'card-lg': '28px',
         pill: '9999px',
         button: '16px',
         chip: '12px',
       },
       fontFamily: {
-        display: ['Sora_700Bold', 'Inter_700Bold', 'sans-serif'],
-        heading: ['Sora_600SemiBold', 'Inter_600SemiBold', 'sans-serif'],
+        // Identidade obrigatória: Inter em todo o app (Bold/SemiBold/Regular/Medium)
+        display: ['Inter_700Bold', 'sans-serif'],
+        heading: ['Inter_600SemiBold', 'sans-serif'],
         body: ['Inter_400Regular', 'sans-serif'],
         'body-medium': ['Inter_500Medium', 'sans-serif'],
         'body-semibold': ['Inter_600SemiBold', 'sans-serif'],

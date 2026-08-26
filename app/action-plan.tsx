@@ -1,12 +1,12 @@
 import React, { useState, useCallback, memo, useMemo } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Svg, Circle } from 'react-native-svg';
-import { useRouter } from 'expo-router';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
+import { ProgressRing } from '@/src/components/ui/ProgressRing';
 
 type Tab = 'food' | 'workout' | 'sleep';
 
@@ -121,48 +121,11 @@ const TaskCardItem = memo(({ id, title, done, calories, onToggle }: TaskProps) =
 
 TaskCardItem.displayName = 'TaskCardItem';
 
-const MiniProgressCircle = memo(({ progress, color }: { progress: number; color: string }) => {
-  const size = 36;
-  const strokeWidth = 3.5;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clampedProgress = Math.max(0, Math.min(1, progress || 0));
-  const strokeDashoffset = circumference - clampedProgress * circumference;
-
-  return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke="#E2E8F0"
-        strokeWidth={strokeWidth}
-        fill="none"
-      />
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeDasharray={circumference}
-        strokeDashoffset={strokeDashoffset}
-        strokeLinecap="round"
-        fill="none"
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
-    </Svg>
-  );
-});
-
-MiniProgressCircle.displayName = 'MiniProgressCircle';
-
 /**
  * Tela 12/14 — Plano de Ação Personalizado (Módulo D)
  * Otimizada com abas e listas memoizadas para máxima fluidez.
  */
 export default function ActionPlanScreen() {
-  const router = useRouter();
   const [tab, setTab] = useState<Tab>('food');
   const [tasks, setTasks] = useState(INITIAL_TASKS);
 
@@ -183,17 +146,7 @@ export default function ActionPlanScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.back()} className="mr-3 p-1 active:opacity-70">
-          <AppIcon name="arrow-back" size={24} color="#005C40" />
-        </Pressable>
-        <View className="flex-1">
-          <Type variant="h2" weight="bold">Plano de Ação</Type>
-          <Type variant="caption" color="text-ink-500">
-            Acompanhamento diário das suas metas de saúde
-          </Type>
-        </View>
-      </View>
+      <Header title="Plano de Ação" subtitle="Acompanhamento diário das suas metas de saúde" />
 
       <ScrollView contentContainerClassName="px-6 pt-2 pb-12" showsVerticalScrollIndicator={false}>
         {/* Cápsulas de Status Diário */}
@@ -205,10 +158,9 @@ export default function ActionPlanScreen() {
             </View>
             <Type variant="caption" weight="bold">5.420</Type>
             <Type variant="caption" color="text-ink-400" style={{ fontSize: 10 }}>passos</Type>
-            <View className="w-10 h-10 items-center justify-center mt-1">
-              <MiniProgressCircle progress={0.65} color="#38BDF8" />
-              <Type variant="caption" weight="bold" color="text-[#0284C7]" style={{ fontSize: 9, position: 'absolute' }}>65%</Type>
-            </View>
+            <ProgressRing progress={0.65} size={40} strokeWidth={3.5} color="#38BDF8" trackColor="#E2E8F0" animate={false}>
+              <Type variant="caption" weight="bold" color="text-[#0284C7]" style={{ fontSize: 9 }}>65%</Type>
+            </ProgressRing>
           </Card>
 
           {/* Calorias */}
@@ -218,10 +170,9 @@ export default function ActionPlanScreen() {
             </View>
             <Type variant="caption" weight="bold">1.480</Type>
             <Type variant="caption" color="text-ink-400" style={{ fontSize: 10 }}>kcal</Type>
-            <View className="w-10 h-10 items-center justify-center mt-1">
-              <MiniProgressCircle progress={0.82} color="#F59E0B" />
-              <Type variant="caption" weight="bold" color="text-[#D97706]" style={{ fontSize: 9, position: 'absolute' }}>82%</Type>
-            </View>
+            <ProgressRing progress={0.82} size={40} strokeWidth={3.5} color="#F59E0B" trackColor="#E2E8F0" animate={false}>
+              <Type variant="caption" weight="bold" color="text-[#D97706]" style={{ fontSize: 9 }}>82%</Type>
+            </ProgressRing>
           </Card>
 
           {/* Sono */}
@@ -231,10 +182,9 @@ export default function ActionPlanScreen() {
             </View>
             <Type variant="caption" weight="bold">7h 20m</Type>
             <Type variant="caption" color="text-ink-400" style={{ fontSize: 10 }}>sono</Type>
-            <View className="w-10 h-10 items-center justify-center mt-1">
-              <MiniProgressCircle progress={0.92} color="#10B981" />
-              <Type variant="caption" weight="bold" color="text-[#059669]" style={{ fontSize: 9, position: 'absolute' }}>92%</Type>
-            </View>
+            <ProgressRing progress={0.92} size={40} strokeWidth={3.5} color="#10B981" trackColor="#E2E8F0" animate={false}>
+              <Type variant="caption" weight="bold" color="text-[#059669]" style={{ fontSize: 9 }}>92%</Type>
+            </ProgressRing>
           </Card>
         </View>
 

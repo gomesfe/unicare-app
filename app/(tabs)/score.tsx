@@ -8,6 +8,10 @@ import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
+import { Badge } from '@/src/components/ui/Badge';
+import { HealthScoreGauge } from '@/src/components/health/HealthScoreGauge';
+import { healthScore } from '@/src/data/mockData';
 
 const PERIODS = ['7 dias', '30 dias', '6 meses', '1 ano'] as const;
 type PeriodKey = typeof PERIODS[number];
@@ -63,7 +67,7 @@ const PeriodTabButton = memo(({ label, isActive, onPress }: TabButtonProps) => {
     <Pressable
       onPress={() => onPress(label)}
       className={`flex-1 py-2.5 rounded-xl items-center justify-center active:opacity-75 ${
-        isActive ? 'bg-white dark:bg-slate-800 shadow-sm' : 'bg-transparent'
+        isActive ? 'bg-white dark:bg-cardDark2 shadow-sm' : 'bg-transparent'
       }`}
     >
       <Text
@@ -88,12 +92,13 @@ interface FactorProps {
 }
 
 const FactorItem = memo(({ label, impact, desc, isPositive, isFirst }: FactorProps) => (
-  <View className={`py-3 ${!isFirst ? 'border-t border-slate-100 dark:border-slate-800' : ''}`}>
-    <View className="flex-row justify-between items-center mb-0.5">
-      <Type variant="bodySmall" weight="semibold">{label}</Type>
+  <View className={`py-3 ${!isFirst ? 'border-t border-slate-100 dark:border-borderDark' : ''}`}>
+    <View className="flex-row justify-between items-center gap-2 mb-0.5">
+      <Type variant="bodySmall" weight="semibold" numberOfLines={1} className="flex-1">{label}</Type>
       <Type
         variant="bodySmall"
         weight="bold"
+        numberOfLines={1}
         color={isPositive ? 'text-[#00995D] dark:text-[#B1D34B]' : 'text-danger-500'}
       >
         {impact}
@@ -212,7 +217,7 @@ const ScoreLineChart = memo(({ data, labels }: { data: number[]; labels: string[
       </Svg>
 
       {/* Legendas do Eixo X em Flexbox Nativo (Zero gargalo SVG) */}
-      <View className="flex-row justify-between px-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+      <View className="flex-row justify-between px-2 pt-2 border-t border-slate-100 dark:border-borderDark/80">
         {labels.map((lbl, i) => (
           <Text
             key={`lbl-${i}-${lbl}`}
@@ -253,31 +258,20 @@ export default function HealthScoreScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center justify-between px-6 pt-3 pb-2">
-        <View className="flex-row items-center">
-          <Pressable onPress={() => router.back()} className="mr-3 p-1 active:opacity-70">
-            <AppIcon name="arrow-back" size={24} color="#005C40" />
-          </Pressable>
-          <Type variant="h3" weight="bold">Seu Health Score</Type>
-        </View>
-        <View className="bg-slate-200/80 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-300 dark:border-slate-700">
-          <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
-            Grau A · Excelente
-          </Type>
-        </View>
-      </View>
+      <Header title="Health Score" right={<Badge label="Grau A" tone="success" />} />
 
       <ScrollView contentContainerClassName="px-6 pt-3 pb-28" showsVerticalScrollIndicator={false}>
-        {/* Card Principal */}
+        {/* Card Principal — Anel segmentado por sistema do corpo */}
         <Card className="items-center py-6 mb-4 rounded-3xl">
-          <Type variant="caption" color="text-ink-500" weight="bold">PONTUAÇÃO ATUAL</Type>
-          <View className="flex-row items-end gap-1.5 my-1">
-            <Type variant="display" weight="bold" color="text-[#00995D] dark:text-[#B1D34B]">
-              82
-            </Type>
-            <Type variant="h3" color="text-ink-400" className="mb-2">/100</Type>
-          </View>
-          <View className="bg-[#00995D]/10 dark:bg-[#00995D]/20 px-3.5 py-1 rounded-full border border-[#00995D]/20 flex-row items-center gap-1.5">
+          <Type variant="caption" color="text-ink-500" weight="bold" className="mb-2">PONTUAÇÃO ATUAL</Type>
+          <HealthScoreGauge
+            score={82}
+            maxScore={100}
+            points={healthScore.points}
+            segments={healthScore.systems}
+            size={230}
+          />
+          <View className="bg-[#00995D]/10 dark:bg-[#00995D]/20 px-3.5 py-1 rounded-pill flex-row items-center gap-1.5 mt-3">
             <AppIcon name="trend-up" size={14} color="#00995D" />
             <Type variant="bodySmall" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
               {activeConfig.evolution}
@@ -286,7 +280,7 @@ export default function HealthScoreScreen() {
         </Card>
 
         {/* Seletor Segmentado */}
-        <View className="flex-row bg-slate-200/70 dark:bg-cardDark rounded-2xl p-1 mb-4 border border-slate-300/40 dark:border-slate-800">
+        <View className="flex-row bg-slate-200/70 dark:bg-cardDark rounded-2xl p-1 mb-4 border border-slate-300/40 dark:border-borderDark">
           {PERIODS.map((p) => (
             <PeriodTabButton
               key={p}
@@ -299,9 +293,9 @@ export default function HealthScoreScreen() {
 
         {/* Gráfico */}
         <Card className="mb-5 rounded-3xl p-4">
-          <View className="flex-row justify-between items-center mb-3">
-            <Type variant="caption" weight="bold" color="text-ink-500">EVOLUÇÃO DO SCORE</Type>
-            <Type variant="caption" color="text-brand-600 dark:text-brand-300" weight="semibold">
+          <View className="flex-row justify-between items-center gap-2 mb-3">
+            <Type variant="caption" weight="bold" color="text-ink-500" numberOfLines={1}>EVOLUÇÃO DO SCORE</Type>
+            <Type variant="caption" color="text-brand-600 dark:text-brand-300" weight="semibold" numberOfLines={1}>
               Média: {averageScore} pts
             </Type>
           </View>
@@ -338,11 +332,11 @@ export default function HealthScoreScreen() {
         {/* Metas */}
         <Type variant="h3" weight="bold" className="mb-3">Metas da semana</Type>
         <Card className="mb-3 rounded-3xl">
-          <View className="flex-row justify-between mb-2">
-            <Type variant="bodySmall" weight="bold">Dormir 7h+ por noite</Type>
-            <Type variant="caption" color="text-brand-600 dark:text-brand-300" weight="bold">5 de 7 dias</Type>
+          <View className="flex-row justify-between items-center gap-2 mb-2">
+            <Type variant="bodySmall" weight="bold" numberOfLines={1}>Dormir 7h+ por noite</Type>
+            <Type variant="caption" color="text-brand-600 dark:text-brand-300" weight="bold" numberOfLines={1}>5 de 7 dias</Type>
           </View>
-          <View className="h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <View className="h-2.5 bg-slate-200 dark:bg-cardDark2 rounded-full overflow-hidden">
             <View className="h-full bg-[#00995D] rounded-full" style={{ width: '71%' }} />
           </View>
         </Card>

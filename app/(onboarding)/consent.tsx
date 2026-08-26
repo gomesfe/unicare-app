@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Switch, TouchableOpacity, Modal } from 'react-native';
+import { View, ScrollView, Switch, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -9,6 +9,7 @@ import { Type } from '@/src/components/ui/Type';
 import { Button } from '@/src/components/ui/Button';
 import { Card } from '@/src/components/ui/Card';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { BottomSheet } from '@/src/components/ui/BottomSheet';
 import { useAppStore } from '@/src/theme/useAppStore';
 
 /**
@@ -153,7 +154,7 @@ export default function ConsentScreen() {
               </Type>
 
               {/* 3 Pontos de Transparência */}
-              <View className="bg-slate-100 dark:bg-slate-800 p-3 rounded-xl mt-3 gap-1.5 border border-slate-200 dark:border-slate-700">
+              <View className="bg-slate-100 dark:bg-cardDark p-3 rounded-xl mt-3 gap-1.5 ">
                 <Type variant="caption" color="text-ink-700 dark:text-ink-300">
                   • <Type variant="caption" weight="bold">Apoio Informativo:</Type> A IA não substitui avaliação médica profissional.
                 </Type>
@@ -208,7 +209,7 @@ export default function ConsentScreen() {
         </Card>
 
         {/* Direitos do Titular LGPD Art. 18 */}
-        <Card delay={0} className="mb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl" elevated={false}>
+        <Card delay={0} className="mb-2 bg-slate-100 dark:bg-cardDark rounded-2xl" elevated={false}>
           <Type variant="caption" weight="bold" color="text-ink-700 dark:text-ink-300" className="mb-1">
             SEUS DIREITOS GARANTIDOS (ART. 18 DA LGPD)
           </Type>
@@ -219,7 +220,7 @@ export default function ConsentScreen() {
       </ScrollView>
 
       {/* Botões Inferiores */}
-      <View className="px-6 pt-3 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-backgroundDark">
+      <View className="px-6 pt-3 pb-6 border-t bg-white dark:bg-backgroundDark">
         {!canProceed && (
           <Animated.View entering={FadeIn}>
             <Type variant="caption" color="text-danger-500" className="text-center mb-2 font-medium">
@@ -235,22 +236,21 @@ export default function ConsentScreen() {
       </View>
 
       {/* Modais de Conteúdo Completo */}
-      <Modal visible={modalType !== null} animationType="slide" transparent>
-        <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-white dark:bg-cardDark rounded-t-3xl p-6 max-h-[85%]">
-            <View className="flex-row justify-between items-center mb-4">
-              <Type variant="h2" weight="bold">
-                {modalType === 'terms' && 'Termos de Uso'}
-                {modalType === 'privacy' && 'Política de Privacidade'}
-                {modalType === 'aiExplain' && 'Como a IA usa seus dados'}
-              </Type>
-              <TouchableOpacity activeOpacity={0.7} onPress={() => setModalType(null)} className="p-1">
-                <AppIcon name="close" size={22} color="#64748B" />
-              </TouchableOpacity>
-            </View>
+      <BottomSheet visible={modalType !== null} onClose={closeModal} className="max-h-[85%]">
+        <View>
+          <View className="flex-row justify-between items-center mb-4">
+            <Type variant="h2" weight="bold">
+              {modalType === 'terms' && 'Termos de Uso'}
+              {modalType === 'privacy' && 'Política de Privacidade'}
+              {modalType === 'aiExplain' && 'Como a IA usa seus dados'}
+            </Type>
+            <TouchableOpacity activeOpacity={0.7} onPress={() => setModalType(null)} className="p-1">
+              <AppIcon name="close" size={22} color="#64748B" />
+            </TouchableOpacity>
+          </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} className="mb-4">
-              {modalType === 'terms' && (
+          <ScrollView showsVerticalScrollIndicator={false} className="mb-4">
+            {modalType === 'terms' && (
                 <View className="gap-3">
                   <Type variant="bodySmall">
                     1. <Type variant="bodySmall" weight="bold">Objeto:</Type> O UniCare é uma plataforma de gestão e apoio à saúde da Unimed que processa resultados de exames através de inteligência artificial.
@@ -294,12 +294,11 @@ export default function ConsentScreen() {
                   </Type>
                 </View>
               )}
-            </ScrollView>
+          </ScrollView>
 
-            <Button label="Entendi e Fechar" onPress={closeModal} />
-          </View>
+          <Button label="Entendi e Fechar" onPress={closeModal} />
         </View>
-      </Modal>
+      </BottomSheet>
     </SafeAreaView>
   );
 }

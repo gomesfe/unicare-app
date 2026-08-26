@@ -1,18 +1,19 @@
 import React, { useState, useCallback, memo } from 'react';
-import { SafeAreaView, ScrollView, View, Text, Pressable, Modal, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { SafeAreaView, ScrollView, View, Pressable, Alert } from 'react-native';
 import { safeHaptics } from '@/src/utils/haptics';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Type } from '@/src/components/ui/Type';
+import { Header } from '@/src/components/ui/Header';
+import { BottomSheet } from '@/src/components/ui/BottomSheet';
 import InputField from '@/src/components/ui/InputField';
 import { AppIcon } from '@/src/components/ui/AppIcon';
 import { Medication } from '@/src/data/mockData';
 
 const MedicationCard = memo(({ med, onToggle }: { med: Medication; onToggle: (id: string) => void }) => {
   return (
-    <Card className={`mb-3 flex-row items-center rounded-2xl border ${med.takenToday ? 'border-[#00995D]/30 bg-slate-100/80 dark:bg-slate-800/80' : 'border-slate-200 dark:border-slate-800'}`}>
+    <Card className={`mb-3 flex-row items-center rounded-2xl ${med.takenToday ? 'border-2 border-[#00995D]/30 bg-slate-100/80 dark:bg-cardDark/80' : ''}`}>
       <View className="flex-1">
         <Type variant="h3" weight="bold" className={med.takenToday ? 'text-[#00995D] line-through' : 'text-ink-900 dark:text-white'}>
           {med.name}
@@ -76,23 +77,19 @@ const AddMedicationSheet = memo(({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View className="flex-1 justify-end bg-black/50">
-        <View className="bg-white dark:bg-cardDark rounded-t-3xl p-6 h-3/4">
-          <View className="flex-row justify-between items-center mb-6">
-            <Type variant="h2" weight="bold">Novo Medicamento</Type>
-            <Pressable onPress={onClose} className="p-1 active:opacity-70"><AppIcon name="close" size={22} color="#64748B" /></Pressable>
-          </View>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <InputField label="Nome do medicamento" placeholder="Ex: Losartana" value={name} onChangeText={setName} className="mb-4" />
-            <InputField label="Dosagem" placeholder="Ex: 50mg" value={dosage} onChangeText={setDosage} className="mb-4" />
-            <InputField label="Horário" placeholder="Ex: 08:00" value={time} onChangeText={setTime} className="mb-8" />
-            <Button variant="primary" fullWidth onPress={handleSave} label="Adicionar Medicamento" />
-            <View className="h-10" />
-          </ScrollView>
-        </View>
+    <BottomSheet visible={visible} onClose={onClose} className="h-3/4">
+      <View className="flex-row justify-between items-center mb-6">
+        <Type variant="h2" weight="bold">Novo Medicamento</Type>
+        <Pressable onPress={onClose} className="p-1 active:opacity-70"><AppIcon name="close" size={22} color="#64748B" /></Pressable>
       </View>
-    </Modal>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <InputField label="Nome do medicamento" placeholder="Ex: Losartana" value={name} onChangeText={setName} className="mb-4" />
+        <InputField label="Dosagem" placeholder="Ex: 50mg" value={dosage} onChangeText={setDosage} className="mb-4" />
+        <InputField label="Horário" placeholder="Ex: 08:00" value={time} onChangeText={setTime} className="mb-8" />
+        <Button variant="primary" fullWidth onPress={handleSave} label="Adicionar Medicamento" />
+        <View className="h-10" />
+      </ScrollView>
+    </BottomSheet>
   );
 });
 
@@ -100,8 +97,7 @@ AddMedicationSheet.displayName = 'AddMedicationSheet';
 
 export default function MedicationsScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
-  
+
   const [meds, setMeds] = useState<Medication[]>([]);
   const [showAddSheet, setShowAddSheet] = useState(false);
 
@@ -124,20 +120,15 @@ export default function MedicationsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center px-6 py-4">
-        <Pressable onPress={() => router.back()} className="w-10 h-10 bg-white dark:bg-cardDark rounded-full items-center justify-center mr-3 border border-slate-200 dark:border-slate-700 shadow-sm active:opacity-70">
-          <AppIcon name="arrow-back" size={20} color="#005C40" />
-        </Pressable>
-        <View>
-          <Type variant="h2" weight="bold">{t('medications.title', { defaultValue: 'Medicamentos' })}</Type>
-          <Type variant="caption" color="text-ink-500">{t('medications.subtitle', { defaultValue: 'Acompanhe seus horários diários' })}</Type>
-        </View>
-      </View>
+      <Header
+        title={t('medications.title', { defaultValue: 'Medicamentos' }) as string}
+        subtitle={t('medications.subtitle', { defaultValue: 'Acompanhe seus horários diários' }) as string}
+      />
 
       <ScrollView className="px-6 pt-2" showsVerticalScrollIndicator={false}>
         {meds.length === 0 ? (
           <View className="items-center py-12 px-4">
-            <View className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mb-4 border border-slate-200 dark:border-slate-700">
+            <View className="w-16 h-16 rounded-full bg-slate-100 dark:bg-cardDark items-center justify-center mb-4 ">
               <AppIcon name="pill" size={32} color="#00995D" />
             </View>
             <Type variant="h3" weight="bold" className="text-center mb-1">
@@ -151,7 +142,7 @@ export default function MedicationsScreen() {
               className="bg-[#00995D] px-6 py-3 rounded-full flex-row items-center gap-2 shadow-sm active:opacity-80"
             >
               <AppIcon name="add" size={18} color="#FFFFFF" />
-              <Text className="text-white font-bold text-sm">Adicionar Medicamento</Text>
+              <Type variant="bodySmall" weight="bold" color="text-white">Adicionar Medicamento</Type>
             </Pressable>
           </View>
         ) : (
@@ -178,7 +169,7 @@ export default function MedicationsScreen() {
           style={{ elevation: 5 }}
         >
           <AppIcon name="add" size={22} color="#FFFFFF" />
-          <Text className="text-white font-bold text-base ml-2">Adicionar Medicamento</Text>
+          <Type variant="body" weight="bold" color="text-white" className="ml-2">Adicionar Medicamento</Type>
         </Pressable>
       </View>
 

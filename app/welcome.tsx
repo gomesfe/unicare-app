@@ -33,7 +33,7 @@ export default function WelcomeScreen() {
 
           <View className="gap-3">
             <Card delay={100} tint="green" className="flex-row items-center gap-3 rounded-2xl" elevated={false}>
-              <View className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 items-center justify-center shadow-sm">
+              <View className="w-10 h-10 rounded-2xl bg-white dark:bg-cardDark items-center justify-center shadow-sm">
                 <AppIcon name="document" size={20} color="#00995D" />
               </View>
               <View className="flex-1">
@@ -43,7 +43,7 @@ export default function WelcomeScreen() {
             </Card>
 
             <Card delay={200} tint="peach" className="flex-row items-center gap-3 rounded-2xl" elevated={false}>
-              <View className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 items-center justify-center shadow-sm">
+              <View className="w-10 h-10 rounded-2xl bg-white dark:bg-cardDark items-center justify-center shadow-sm">
                 <AppIcon name="score" size={20} color="#D97706" />
               </View>
               <View className="flex-1">
@@ -53,7 +53,7 @@ export default function WelcomeScreen() {
             </Card>
 
             <Card delay={300} tint="blue" className="flex-row items-center gap-3 rounded-2xl" elevated={false}>
-              <View className="w-10 h-10 rounded-2xl bg-white dark:bg-slate-800 items-center justify-center shadow-sm">
+              <View className="w-10 h-10 rounded-2xl bg-white dark:bg-cardDark items-center justify-center shadow-sm">
                 <AppIcon name="card" size={20} color="#0284C7" />
               </View>
               <View className="flex-1">

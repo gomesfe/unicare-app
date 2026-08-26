@@ -3,13 +3,13 @@ import { View, ScrollView, Pressable, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FlipInEasyY } from 'react-native-reanimated';
-import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
 import { useAppStore } from '@/src/theme/useAppStore';
 
 interface NetworkPlace {
@@ -56,7 +56,6 @@ NetworkItemCard.displayName = 'NetworkItemCard';
  * Otimizada com componentes memoizados e handlers desacoplados.
  */
 export default function CardTelemedicineScreen() {
-  const router = useRouter();
   const user = useAppStore((s) => s.user);
   const [revealed, setRevealed] = useState(false);
   const [inCall, setInCall] = useState(false);
@@ -88,20 +87,15 @@ export default function CardTelemedicineScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.back()} className="mr-3 p-1 active:opacity-70">
-          <AppIcon name="arrow-back" size={24} color="#005C40" />
-        </Pressable>
-        <Type variant="h3" weight="bold">Carteirinha & Telemedicina</Type>
-      </View>
+      <Header title="Carteirinha & Telemedicina" />
 
       <ScrollView contentContainerClassName="px-6 pt-2 pb-12" showsVerticalScrollIndicator={false}>
         {/* Cartão Virtual Unimed */}
         <Animated.View entering={FlipInEasyY.duration(500)}>
           <LinearGradient
             colors={['#123E77', '#1E5AA8']}
-            style={{ borderRadius: 24, padding: 22, minHeight: 190 }}
-            className="shadow-lg shadow-trust-700/20 relative"
+            style={{ borderRadius: 24, padding: 22 }}
+            className="shadow-lg shadow-trust-700/20"
           >
             <View className="flex-row justify-between items-start">
               <Type variant="h2" weight="bold" color="text-white">unimed</Type>
@@ -115,24 +109,25 @@ export default function CardTelemedicineScreen() {
 
             <View className="mt-5">
               <Type variant="caption" color="text-white/70">Titular</Type>
-              <Type variant="h3" weight="bold" color="text-white">{holderName}</Type>
+              <Type variant="h3" weight="bold" color="text-white" numberOfLines={1}>{holderName}</Type>
             </View>
 
-            <View className="flex-row justify-between mt-4">
-              <View>
-                <Type variant="caption" color="text-white/70">Nº da carteirinha</Type>
-                <Type variant="body" weight="semibold" color="text-white">
-                  {revealed ? cardNumber : '•••• •••• •••• 8291'}
-                </Type>
+            <View className="flex-row justify-between items-end gap-3 mt-5">
+              <View className="flex-1 gap-3">
+                <View>
+                  <Type variant="caption" color="text-white/70">Nº da carteirinha</Type>
+                  <Type variant="body" weight="semibold" color="text-white" numberOfLines={1}>
+                    {revealed ? cardNumber : '•••• •••• •••• 8291'}
+                  </Type>
+                </View>
+                <View>
+                  <Type variant="caption" color="text-white/70">Validade</Type>
+                  <Type variant="body" weight="semibold" color="text-white" numberOfLines={1}>12/2028</Type>
+                </View>
               </View>
-              <View>
-                <Type variant="caption" color="text-white/70">Validade</Type>
-                <Type variant="body" weight="semibold" color="text-white">12/2028</Type>
+              <View className="w-14 h-14 bg-white rounded-xl items-center justify-center shadow-sm">
+                <AppIcon name="qr-code" size={30} color="#1E293B" />
               </View>
-            </View>
-
-            <View className="absolute right-5 bottom-5 w-14 h-14 bg-white rounded-xl items-center justify-center shadow-sm">
-              <AppIcon name="qr-code" size={30} color="#1E293B" />
             </View>
           </LinearGradient>
         </Animated.View>
@@ -148,7 +143,7 @@ export default function CardTelemedicineScreen() {
         {/* Telemedicina 24h */}
         <Type variant="h3" weight="bold" className="mt-8 mb-3">Telemedicina Unimed 24h</Type>
         <Pressable onPress={startCall} className="active:opacity-85">
-          <Card delay={0} className="bg-[#00995D] mb-3 shadow-md shadow-[#00995D]/20">
+          <Card delay={0} className="mb-3 shadow-md shadow-[#00995D]/20" style={{ backgroundColor: '#00995D' }}>
             <View className="flex-row items-center justify-between">
               <View className="flex-1 pr-3">
                 <Type weight="bold" color="text-white" className="mb-1">Pronto-Atendimento Online 24h</Type>

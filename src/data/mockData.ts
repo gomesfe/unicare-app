@@ -79,7 +79,7 @@ export const healthScore: HealthScoreData = {
     { id: 'pulmonary', name: 'Pulmonar', score: 9.0, maxScore: 10, trend: 0.2, color: '#BAE6FD', icon: 'lungs' },
     { id: 'digestive', name: 'Digestivo', score: 7.8, maxScore: 10, trend: -0.3, color: '#FEF08A', icon: 'digestive' },
     { id: 'endocrine', name: 'Endócrino', score: 8.9, maxScore: 10, trend: 0.4, color: '#B1D34B', icon: 'endocrine' },
-    { id: 'immune', name: 'Imune', score: 9.4, maxScore: 10, trend: 0.6, color: '#00995D', icon: 'immune' }
+    { id: 'immune', name: 'Imune', score: 9.4, maxScore: 10, trend: 0.6, color: '#A7F3D0', icon: 'immune' }
   ]
 };
 

@@ -47,7 +47,7 @@ const PreviewCard = memo(({ profile }: { profile: DisplayProfile }) => {
           Plaquetas e leucócitos dentro das faixas clínicas ideais de referência.
         </Text>
 
-        <View className="flex-row items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800">
+        <View className="flex-row items-center justify-between pt-2.5 border-t border-slate-100 dark:border-borderDark">
           <View className="flex-row items-center gap-1.5">
             <AppIcon name="score" size={14} color="#00995D" />
             <Text className="font-bold text-xs text-[#00995D] dark:text-[#B1D34B]">
@@ -83,13 +83,13 @@ const ProfileOptionCard = memo(({ modeKey, prof, isSelected, onSelect }: OptionP
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={() => onSelect(modeKey)}
-      className={`p-4 flex-row items-center border-2 rounded-2xl ${
+      className={`p-4 flex-row items-center rounded-2xl ${
         isSelected
-          ? 'border-[#00995D] bg-[#00995D]/5 dark:bg-[#00995D]/10 shadow-sm'
-          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark'
+          ? 'border-2 border-[#00995D] bg-[#00995D]/5 dark:bg-[#00995D]/10 shadow-sm'
+          : 'bg-white dark:bg-cardDark shadow-sm shadow-black/5'
       }`}
     >
-      <View className="w-14 h-14 items-center justify-center mr-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+      <View className="w-14 h-14 items-center justify-center mr-3.5 rounded-2xl bg-slate-100 dark:bg-cardDark shadow-sm">
         <Text className="font-bold text-center text-sm text-[#00995D] dark:text-[#B1D34B]">
           Aa
         </Text>
@@ -161,7 +161,7 @@ export default function AgeProfileScreen() {
       >
         {/* Cabeçalho */}
         <View className="pb-3">
-          <View className="bg-[#00995D]/10 dark:bg-slate-800 self-start px-3 py-1 rounded-full mb-2">
+          <View className="bg-[#00995D]/10 dark:bg-cardDark self-start px-3 py-1 rounded-full mb-2">
             <Text className="text-[#00995D] dark:text-[#B1D34B] font-bold text-xs">
               CONFORTO VISUAL & ACESSIBILIDADE
             </Text>

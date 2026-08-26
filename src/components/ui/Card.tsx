@@ -11,14 +11,18 @@ export interface CardProps extends ViewProps {
   tint?: CardTint;
 }
 
+/**
+ * Preenchimento sólido em tom pastel, sem borda — a superfície flutua sobre
+ * o fundo da tela por cor + sombra, nunca por linha de contorno.
+ */
 const TINT_STYLES: Record<CardTint, string> = {
-  white: "bg-white dark:bg-[#151D2A] border border-slate-200/80 dark:border-[#263345]",
-  green: "bg-[#EAF8EE] dark:bg-[#0E2319] border border-[#D3F0DC] dark:border-[#193F2D]",
-  peach: "bg-[#FEF7E8] dark:bg-[#261E14] border border-[#FDE8C5] dark:border-[#3E3020]",
-  blue: "bg-[#E8F4FE] dark:bg-[#102030] border border-[#CCE5FD] dark:border-[#1D3854]",
-  pink: "bg-[#FDECEF] dark:bg-[#281419] border border-[#FCD4DC] dark:border-[#44222B]",
-  purple: "bg-[#F2ECFA] dark:bg-[#1E142B] border border-[#E2D5F5] dark:border-[#35234C]",
-  orange: "bg-[#FFF0E8] dark:bg-[#281710] border border-[#FEDCCB] dark:border-[#44271B]",
+  white: "bg-white dark:bg-cardDark",
+  green: "bg-emerald-100 dark:bg-cardDark",
+  peach: "bg-orange-100 dark:bg-cardDark",
+  blue: "bg-sky-100 dark:bg-cardDark",
+  pink: "bg-pink-100 dark:bg-cardDark",
+  purple: "bg-purple-100 dark:bg-cardDark",
+  orange: "bg-amber-100 dark:bg-cardDark",
 };
 
 /**
@@ -41,7 +45,7 @@ export function CardComponent({
     <View
       style={[{ borderRadius: radius }, style]}
       className={`${tintClass} p-4 ${
-        elevated ? "shadow-sm shadow-black/5" : ""
+        elevated ? "shadow-md shadow-black/5" : "shadow-sm shadow-black/[0.03]"
       } ${className}`}
       {...rest}
     >
