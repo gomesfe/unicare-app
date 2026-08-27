@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { safeHaptics } from '@/src/utils/haptics';
-import ProgressBar from '../ui/ProgressBar';
+import { ProgressBar } from '../ui/ProgressBar';
 import { AppIcon } from '../ui/AppIcon';
 
 export const HydrationWidgetModule: React.FC = () => {

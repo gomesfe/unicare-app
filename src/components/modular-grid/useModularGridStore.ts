@@ -7,7 +7,7 @@ export const INITIAL_WIDGETS: WidgetItem[] = [
   { id: 'water', type: 'water', size: 'small', tint: 'blue', title: 'Hidratação', icon: 'water' },
   { id: 'food', type: 'food', size: 'small', tint: 'pink', title: 'Nutrição', icon: 'food' },
   { id: 'exercise', type: 'exercise', size: 'medium', tint: 'green', title: 'Atividade Física', icon: 'fitness' },
-  { id: 'heart', type: 'heart', size: 'small', tint: 'orange', title: 'Check-in Rápido', icon: 'heart' },
+  { id: 'heart', type: 'heart', size: 'small', tint: 'orange', title: 'Check-in', icon: 'heart' },
   { id: 'exams', type: 'exams', size: 'small', tint: 'purple', title: 'Exames IA', icon: 'document' },
   { id: 'card', type: 'card', size: 'large', tint: 'white', title: 'Carteirinha Digital', icon: 'card' },
 ];

@@ -4,7 +4,7 @@
  */
 
 import { ENV } from '../config/env';
-import { ApiResponse, ApiError, RequestOptions } from './types';
+import { ApiError, RequestOptions } from './types';
 
 class HttpClient {
   private baseUrl: string;

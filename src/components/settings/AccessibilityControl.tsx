@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useState, useTransition } from 'react';
+import React, { memo, useCallback } from 'react';
 import { View, Text, Pressable, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/src/contexts/ThemeContext';
@@ -60,21 +60,10 @@ export default function AccessibilityControl() {
   const { t } = useTranslation();
   const { isHighContrast, setIsHighContrast, fontSizeScale, setFontSizeScale } = useTheme();
 
-  const [optimisticScale, setOptimisticScale] = useState<number>(fontSizeScale);
-  const [, startTransition] = useTransition();
-
-  // Sync if context scale changes
-  React.useEffect(() => {
-    setOptimisticScale(fontSizeScale);
-  }, [fontSizeScale]);
-
   const handleFontSelect = useCallback(
     (scale: number) => {
       safeHaptics.selection();
-      setOptimisticScale(scale);
-      startTransition(() => {
-        setFontSizeScale(scale);
-      });
+      setFontSizeScale(scale);
     },
     [setFontSizeScale]
   );
@@ -116,7 +105,7 @@ export default function AccessibilityControl() {
           <FontOptionPill
             key={opt.label}
             opt={opt}
-            isSelected={optimisticScale === opt.scale}
+            isSelected={fontSizeScale === opt.scale}
             isHighContrast={isHighContrast}
             onSelect={handleFontSelect}
           />
@@ -166,7 +155,7 @@ export default function AccessibilityControl() {
           className={`font-medium ${
             isHighContrast ? 'text-white' : 'text-gray-900 dark:text-white'
           }`}
-          style={{ fontSize: 16 * optimisticScale }}
+          style={{ fontSize: 16 * fontSizeScale }}
         >
           {t('settings.sampleText', 'Ajustamos a interface para seu melhor conforto visual.')}
         </Text>

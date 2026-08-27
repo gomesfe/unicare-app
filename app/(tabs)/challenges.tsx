@@ -1,12 +1,12 @@
 import React, { useState, useCallback, memo } from 'react';
 import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { Card, CardTint } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
 
 interface Challenge {
   id: string;
@@ -68,7 +68,7 @@ const ChallengeCardItem = memo(({
       <Card tint={challenge.tint} className="rounded-3xl p-4 justify-between" style={{ width: 220, height: 140 }}>
         <View className="flex-row justify-between items-start">
           <Type variant="bodySmall" weight="bold" className="flex-1 pr-2">{challenge.title}</Type>
-          <View className="w-7 h-7 rounded-full bg-white/80 dark:bg-ink-800 items-center justify-center shadow-sm">
+          <View className="w-7 h-7 rounded-full bg-white/80 dark:bg-white/10 items-center justify-center shadow-sm">
             <AppIcon name={challenge.icon} size={15} color="#005C40" />
           </View>
         </View>
@@ -77,11 +77,11 @@ const ChallengeCardItem = memo(({
           <View className="h-2 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden mb-2">
             <View className="h-full bg-[#00995D] rounded-full" style={{ width: `${challenge.progress * 100}%` }} />
           </View>
-          <View className="flex-row justify-between items-center">
-            <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold">
+          <View className="flex-row justify-between items-center gap-2">
+            <Type variant="caption" color="text-[#00995D] dark:text-[#B1D34B]" weight="bold" numberOfLines={1}>
               +{challenge.reward} UniPoints
             </Type>
-            <Type variant="caption" color="text-ink-500">
+            <Type variant="caption" color="text-ink-500" numberOfLines={1}>
               {challenge.progress >= 1 ? '✓ Concluído' : challenge.deadline}
             </Type>
           </View>
@@ -131,7 +131,7 @@ const RewardCardItem = memo(({
   return (
     <Card tint={reward.tint} className="flex-row items-center justify-between mb-3 rounded-3xl p-4">
       <View className="flex-row items-center gap-3 flex-1 pr-2">
-        <View className="w-10 h-10 rounded-full bg-white/80 dark:bg-ink-800 items-center justify-center shadow-sm">
+        <View className="w-10 h-10 rounded-full bg-white/80 dark:bg-white/10 items-center justify-center shadow-sm">
           <AppIcon name={reward.icon} size={20} color="#005C40" />
         </View>
         <View className="flex-1">
@@ -159,7 +159,6 @@ RewardCardItem.displayName = 'RewardCardItem';
  * Otimizada com subcomponentes memoizados e useCallback.
  */
 export default function ChallengesScreen() {
-  const router = useRouter();
   const [points, setPoints] = useState(340);
   const [challenges, setChallenges] = useState(INITIAL_CHALLENGES);
   const [rewards] = useState(INITIAL_REWARDS);
@@ -197,18 +196,15 @@ export default function ChallengesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center justify-between px-6 pt-3 pb-2">
-        <View className="flex-row items-center">
-          <Pressable onPress={() => router.back()} className="mr-3 p-1 active:opacity-70">
-            <AppIcon name="arrow-back" size={24} color="#005C40" />
-          </Pressable>
-          <Type variant="h3" weight="bold">Desafios & Prêmios</Type>
-        </View>
-        <View className="bg-[#00995D] px-3.5 py-1.5 rounded-full flex-row items-center gap-1.5 shadow-sm">
-          <AppIcon name="star" size={14} color="#FFFFFF" />
-          <Type variant="bodySmall" weight="bold" color="text-white">{points} pts</Type>
-        </View>
-      </View>
+      <Header
+        title="Desafios & Prêmios"
+        right={
+          <View className="bg-[#00995D] px-3.5 py-1.5 rounded-full flex-row items-center gap-1.5 shadow-sm">
+            <AppIcon name="star" size={14} color="#FFFFFF" />
+            <Type variant="bodySmall" weight="bold" color="text-white">{points} pts</Type>
+          </View>
+        }
+      />
 
       <ScrollView contentContainerClassName="px-6 pt-2 pb-28" showsVerticalScrollIndicator={false}>
         {/* Carrossel de Desafios em Cards Pastéis */}

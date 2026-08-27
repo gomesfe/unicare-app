@@ -3,9 +3,10 @@
  * Re-exports from ageProfiles for backward compatibility.
  */
 
+import { DisplayMode, DISPLAY_PROFILES } from './ageProfiles';
+
 export type { DisplayMode as AgeProfile } from './ageProfiles';
 export { TYPE_SCALE_BASE } from './ageProfiles';
-import { DisplayMode, DISPLAY_PROFILES } from './ageProfiles';
 
 const legacyMap: Record<string, DisplayMode> = {
   young: 'compact',

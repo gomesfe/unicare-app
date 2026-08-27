@@ -35,14 +35,18 @@ interface ModularWidgetCardProps {
   children: React.ReactNode;
 }
 
+/**
+ * Preenchimento sólido em tom pastel, sem borda — a cor por si só separa o
+ * card do fundo, como nos widgets de referência (flat, "floating").
+ */
 const TINT_STYLES: Record<CardTint, { light: string; dark: string; border: string; darkBorder: string }> = {
-  white: { light: 'bg-white', dark: 'dark:bg-slate-900', border: 'border-slate-200', darkBorder: 'dark:border-slate-800' },
-  green: { light: 'bg-emerald-50', dark: 'dark:bg-emerald-950', border: 'border-emerald-200', darkBorder: 'dark:border-emerald-800' },
-  peach: { light: 'bg-orange-50', dark: 'dark:bg-orange-950', border: 'border-orange-200', darkBorder: 'dark:border-orange-800' },
-  blue: { light: 'bg-sky-50', dark: 'dark:bg-sky-950', border: 'border-sky-200', darkBorder: 'dark:border-sky-800' },
-  pink: { light: 'bg-pink-50', dark: 'dark:bg-pink-950', border: 'border-pink-200', darkBorder: 'dark:border-pink-800' },
-  purple: { light: 'bg-purple-50', dark: 'dark:bg-purple-950', border: 'border-purple-200', darkBorder: 'dark:border-purple-800' },
-  orange: { light: 'bg-amber-50', dark: 'dark:bg-amber-950', border: 'border-amber-200', darkBorder: 'dark:border-amber-800' },
+  white: { light: 'bg-white', dark: 'dark:bg-cardDark', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
+  green: { light: 'bg-emerald-100', dark: 'dark:bg-emerald-950', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
+  peach: { light: 'bg-orange-100', dark: 'dark:bg-orange-950', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
+  blue: { light: 'bg-sky-100', dark: 'dark:bg-sky-950', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
+  pink: { light: 'bg-pink-100', dark: 'dark:bg-pink-950', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
+  purple: { light: 'bg-purple-100', dark: 'dark:bg-purple-950', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
+  orange: { light: 'bg-amber-100', dark: 'dark:bg-amber-950', border: 'border-transparent', darkBorder: 'dark:border-transparent' },
 };
 
 /**
@@ -88,7 +92,7 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
     const dims = getWidgetDimensions(size, metrics);
     dragWidth.value = withSpring(dims.width, { damping: 18, stiffness: 140 });
     dragHeight.value = withSpring(dims.height, { damping: 18, stiffness: 140 });
-  }, [size, metrics]);
+  }, [size, metrics, dragWidth, dragHeight]);
 
   // Efeito Jiggle no Modo de Edição
   useEffect(() => {
@@ -117,14 +121,18 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
         );
       }, phase);
 
-      return () => clearTimeout(timeout);
+      return () => {
+        clearTimeout(timeout);
+        cancelAnimation(rotation);
+        cancelAnimation(transX);
+      };
     } else {
       cancelAnimation(rotation);
       cancelAnimation(transX);
       rotation.value = withTiming(0, { duration: 140 });
       transX.value = withTiming(0, { duration: 140 });
     }
-  }, [isEditMode, index]);
+  }, [isEditMode, index, rotation, transX]);
 
   const triggerHaptic = (type: 'medium' | 'heavy' | 'selection') => {
     if (type === 'heavy') safeHaptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
@@ -237,6 +245,7 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
 
   const tintStyle = TINT_STYLES[tint] || TINT_STYLES.white;
   const isSmall = size === 'small';
+  const iconBadgeClass = tint === 'white' ? 'bg-slate-100 dark:bg-white/10' : 'bg-white/90 dark:bg-white/10';
 
   const combinedCardGesture = Gesture.Race(
     dragGesture,
@@ -256,18 +265,22 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
       <Animated.View style={cardAnimatedStyle}>
         <GestureDetector gesture={combinedCardGesture}>
           <View
-            className={`flex-1 rounded-3xl p-4 border ${tintStyle.light} ${tintStyle.dark} ${tintStyle.border} ${tintStyle.darkBorder} shadow-sm overflow-hidden justify-between`}
+            className={`flex-1 rounded-3xl p-4 border overflow-hidden justify-between ${
+              isEditMode
+                ? 'border-dashed border-2 border-[#00995D]/50 shadow-md'
+                : `border ${tintStyle.border} ${tintStyle.darkBorder} shadow-md shadow-black/5`
+            } ${tintStyle.light} ${tintStyle.dark}`}
           >
             {/* Header do Widget */}
             <View className="flex-row items-center justify-between pb-1.5">
               <View className="flex-row items-center flex-1 pr-2">
-                <View className="w-6 h-6 rounded-full bg-slate-200/70 dark:bg-slate-700/70 items-center justify-center mr-2">
-                  <AppIcon name={(widget.icon as IconName) || 'heart'} size={13} color="#005C40" />
+                <View className={`w-7 h-7 rounded-full ${iconBadgeClass} items-center justify-center mr-2 shadow-sm shadow-black/5`}>
+                  <AppIcon name={(widget.icon as IconName) || 'heart'} size={14} color="#005C40" />
                 </View>
                 <Type
                   variant="caption"
                   weight="bold"
-                  color="text-ink-700 dark:text-ink-200"
+                  color="text-ink-700 dark:text-ink-300"
                   numberOfLines={1}
                   className="flex-1 uppercase tracking-wider"
                   style={{ fontSize: isSmall ? 10 : 11 }}
@@ -276,17 +289,22 @@ export const ModularWidgetCardComponent: React.FC<ModularWidgetCardProps> = ({
                 </Type>
               </View>
 
-              {/* Badge de tamanho discreto no Edit Mode */}
+              {/* Badge de tamanho + alça de mover, visíveis só no Edit Mode */}
               {isEditMode && (
-                <View className="bg-ink-900/80 dark:bg-white/80 px-2 py-0.5 rounded-full">
-                  <Type
-                    variant="caption"
-                    weight="bold"
-                    color="text-white dark:text-ink-900"
-                    style={{ fontSize: 9 }}
-                  >
-                    {size === 'small' ? '1x1' : size === 'medium' ? '2x1' : '2x2'}
-                  </Type>
+                <View className="flex-row items-center gap-1.5">
+                  <View className="bg-ink-900/80 dark:bg-white/80 px-2 py-0.5 rounded-full">
+                    <Type
+                      variant="caption"
+                      weight="bold"
+                      color="text-white dark:text-ink-900"
+                      style={{ fontSize: 9 }}
+                    >
+                      {size === 'small' ? '1x1' : size === 'medium' ? '2x1' : '2x2'}
+                    </Type>
+                  </View>
+                  <View className="w-6 h-6 rounded-full bg-slate-800/90 dark:bg-slate-700/90 items-center justify-center">
+                    <AppIcon name="move" size={12} color="#FFFFFF" />
+                  </View>
                 </View>
               )}
             </View>

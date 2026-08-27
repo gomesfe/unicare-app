@@ -12,7 +12,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { StyleSheet, Dimensions, View, StatusBar, Pressable } from 'react-native';
+import { StyleSheet, Dimensions, StatusBar, Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -35,7 +35,6 @@ import {
   ICON_CENTER,
 } from './UnicareLogo';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedG = Animated.createAnimatedComponent(G);
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -55,10 +54,6 @@ type Props = {
 export default function SplashScreen({ onFinish }: Props) {
   const bgOpacity = useSharedValue(0);
   const bgScale = useSharedValue(1.05);
-
-  // um shared value de progresso (0→1) por letra (grupo de paths)
-  const letterProgress = WORDMARK_LETTERS.map(() => useSharedValue(0));
-
   const iconOpacity = useSharedValue(0);
   const iconScale = useSharedValue(0.25);
 
@@ -88,14 +83,6 @@ export default function SplashScreen({ onFinish }: Props) {
       easing: Easing.out(Easing.quad),
     });
 
-    WORDMARK_LETTERS.forEach((_, i) => {
-      const delay = BG_DURATION_MS * 0.3 + i * LETTER_STAGGER_MS;
-      letterProgress[i].value = withDelay(
-        delay,
-        withTiming(1, { duration: LETTER_DURATION_MS, easing: Easing.out(Easing.cubic) })
-      );
-    });
-
     const lastLetterDelay =
       BG_DURATION_MS * 0.3 + (WORDMARK_LETTERS.length - 1) * LETTER_STAGGER_MS + LETTER_DURATION_MS;
     const iconDelay = lastLetterDelay + ICON_DELAY_AFTER_LETTERS_MS;
@@ -117,7 +104,7 @@ export default function SplashScreen({ onFinish }: Props) {
     );
 
     return () => clearTimeout(timeout);
-  }, [triggerFinish]);
+  }, [triggerFinish, bgOpacity, bgScale, iconOpacity, iconScale]);
 
   const bgStyle = useAnimatedStyle(() => ({
     opacity: bgOpacity.value,
@@ -137,7 +124,7 @@ export default function SplashScreen({ onFinish }: Props) {
             <AnimatedLetterGroup
               key={letter.id}
               letter={letter}
-              progress={letterProgress[i]}
+              delay={BG_DURATION_MS * 0.3 + i * LETTER_STAGGER_MS}
             />
           ))}
 
@@ -155,11 +142,20 @@ export default function SplashScreen({ onFinish }: Props) {
 /** Grupo de uma letra animada com opacidade e elevação sutil */
 function AnimatedLetterGroup({
   letter,
-  progress,
+  delay,
 }: {
   letter: (typeof WORDMARK_LETTERS)[0];
-  progress: SharedValue<number>;
+  delay: number;
 }) {
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withDelay(
+      delay,
+      withTiming(1, { duration: LETTER_DURATION_MS, easing: Easing.out(Easing.cubic) })
+    );
+  }, [delay, progress]);
+
   const animatedProps = useAnimatedProps(() => {
     const translateY = (1 - progress.value) * 12;
     const scale = 0.85 + progress.value * 0.15;

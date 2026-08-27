@@ -4,6 +4,7 @@ export const colors = {
     primaryDark: '#005C40',
     background: '#FFFFFF',
     card: '#FFFFFF',
+    cardSecondary: '#F8FAFC',
     accent: '#B1D34B',
     accentText: '#0F172A',
     alertBg: '#FEF3C7',
@@ -16,8 +17,11 @@ export const colors = {
   dark: {
     primary: '#00995D',
     primaryDark: '#007A4B',
-    background: '#0B0F17',
-    card: '#151D2A',
+    // OLED-like: preto profundo real, superfícies elevadas seguem a
+    // escala de "elevation" do iOS dark mode (nível 1 / nível 2).
+    background: '#000000',
+    card: '#1C1C1E',
+    cardSecondary: '#2C2C2E',
     accent: '#B1D34B',
     accentText: '#FFFFFF',
     alertBg: '#291804',
@@ -25,7 +29,15 @@ export const colors = {
     error: '#EF4444',
     text: '#FFFFFF',
     textSecondary: '#94A3B8',
-    border: '#263345',
+    border: '#38383A',
+  },
+  // Acentos de gamificação/dados — sempre usar estes tons, nunca hex soltos.
+  accents: {
+    orange: '#EA580C',
+    yellow: '#F59E0B',
+    pink: '#EC4899',
+    purple: '#8B5CF6',
+    citrus: '#B1D34B',
   },
   pastel: {
     yellow: '#FEF08A',

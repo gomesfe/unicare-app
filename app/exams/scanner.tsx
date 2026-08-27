@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { View, Pressable, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   withRepeat,
   withTiming,
+  cancelAnimation,
   FadeIn,
   SharedValue,
 } from 'react-native-reanimated';
@@ -16,6 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { Type } from '@/src/components/ui/Type';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
 
 type ScanState = 'idle' | 'scanning' | 'analyzing';
 
@@ -28,6 +30,15 @@ export default function ExamScannerScreen() {
   const [state, setState] = useState<ScanState>('idle');
   const [selectedUri, setSelectedUri] = useState<string | null>(null);
   const scanLine = useSharedValue(0);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    const timeouts = timeoutsRef.current;
+    return () => {
+      timeouts.forEach(clearTimeout);
+      cancelAnimation(scanLine);
+    };
+  }, [scanLine]);
 
   const startAnalysis = useCallback((uri?: string) => {
     if (uri) setSelectedUri(uri);
@@ -35,14 +46,16 @@ export default function ExamScannerScreen() {
     setState('scanning');
     scanLine.value = withRepeat(withTiming(1, { duration: 1200 }), -1, true);
 
-    setTimeout(() => {
-      setState('analyzing');
-    }, 1800);
-
-    setTimeout(() => {
-      safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
-      router.replace('/exams/result');
-    }, 3200);
+    timeoutsRef.current.push(
+      setTimeout(() => {
+        setState('analyzing');
+      }, 1800),
+      setTimeout(() => {
+        cancelAnimation(scanLine);
+        safeHaptics.notification(Haptics.NotificationFeedbackType.Success);
+        router.replace('/exams/result');
+      }, 3200)
+    );
   }, [scanLine, router]);
 
   const handleCamera = useCallback(async () => {
@@ -97,17 +110,12 @@ export default function ExamScannerScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white dark:bg-backgroundDark">
-      <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.back()} className="mr-3 p-1">
-          <AppIcon name="arrow-back" size={24} color="#005C40" />
-        </Pressable>
-        <Type variant="h3" weight="bold">Escanear Exame</Type>
-      </View>
+      <Header title="Escanear Exame" />
 
       <View className="flex-1 px-6 items-center justify-center">
         {state === 'idle' && (
           <Animated.View entering={FadeIn} className="w-full items-center">
-            <View className="w-full aspect-[3/4] max-h-[360px] rounded-3xl border-2 border-dashed border-[#00995D]/40 items-center justify-center mb-6 bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
+            <View className="w-full aspect-[3/4] max-h-[360px] rounded-3xl border-2 border-dashed border-[#00995D]/40 items-center justify-center mb-6 bg-slate-100 dark:bg-cardDark overflow-hidden relative">
               {selectedUri ? (
                 <Image source={{ uri: selectedUri }} className="w-full h-full" resizeMode="cover" />
               ) : (
@@ -131,7 +139,7 @@ export default function ExamScannerScreen() {
 
               <Pressable
                 onPress={handleGallery}
-                className="bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 py-4 rounded-2xl flex-row items-center justify-center gap-2 active:opacity-80 shadow-sm"
+                className="bg-white dark:bg-cardDark py-4 rounded-2xl flex-row items-center justify-center gap-2 active:opacity-80 shadow-sm"
               >
                 <AppIcon name="image" size={20} color="#00995D" />
                 <Type variant="body" weight="bold">Escolher da Galeria</Type>
@@ -139,7 +147,7 @@ export default function ExamScannerScreen() {
 
               <Pressable
                 onPress={handleDocument}
-                className="bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 py-4 rounded-2xl flex-row items-center justify-center gap-2 active:opacity-80 shadow-sm"
+                className="bg-white dark:bg-cardDark py-4 rounded-2xl flex-row items-center justify-center gap-2 active:opacity-80 shadow-sm"
               >
                 <AppIcon name="pdf" size={20} color="#00995D" />
                 <Type variant="body" weight="bold">Importar PDF do Laboratório</Type>
@@ -150,7 +158,7 @@ export default function ExamScannerScreen() {
 
         {state === 'scanning' && (
           <Animated.View entering={FadeIn} className="w-full items-center">
-            <View className="w-full aspect-[3/4] max-h-[360px] rounded-3xl border border-[#00995D] bg-slate-100 dark:bg-slate-800 overflow-hidden relative items-center justify-center">
+            <View className="w-full aspect-[3/4] max-h-[360px] rounded-3xl border border-[#00995D] bg-slate-100 dark:bg-cardDark overflow-hidden relative items-center justify-center">
               {selectedUri && (
                 <Image source={{ uri: selectedUri }} className="w-full h-full opacity-60" resizeMode="cover" />
               )}

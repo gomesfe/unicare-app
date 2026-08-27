@@ -10,7 +10,7 @@ export interface HabitProgressDto {
   currentValue: number;
   unit: string;
   completed: boolean;
-  historyToday: Array<{ time: string; amount: number }>;
+  historyToday: { time: string; amount: number }[];
 }
 
 export interface ActionPlanDto {

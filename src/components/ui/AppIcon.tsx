@@ -76,8 +76,10 @@ export type IconName =
   | 'bell'
   | 'edit'
   | 'resize'
+  | 'move'
   | 'google'
   | 'apple'
+  | 'whatsapp'
   | 'eye'
   | 'eye-off'
   | 'qr-code'
@@ -248,10 +250,14 @@ export const AppIcon: React.FC<AppIconProps> = ({
       return <Ionicons name="pencil-outline" size={size} color={color} className={className} style={style} />;
     case 'resize':
       return <MaterialCommunityIcons name="resize-bottom-right" size={size} color={color} className={className} style={style} />;
+    case 'move':
+      return <MaterialCommunityIcons name="arrow-all" size={size} color={color} className={className} style={style} />;
     case 'google':
       return <MaterialCommunityIcons name="google" size={size} color={color} className={className} style={style} />;
     case 'apple':
       return <Ionicons name="logo-apple" size={size} color={color} className={className} style={style} />;
+    case 'whatsapp':
+      return <Ionicons name="logo-whatsapp" size={size} color={color} className={className} style={style} />;
     case 'eye':
       return <Ionicons name="eye-outline" size={size} color={color} className={className} style={style} />;
     case 'eye-off':

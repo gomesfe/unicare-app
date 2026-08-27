@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
+  useSharedValue,
   withSpring,
   withRepeat,
   withSequence,
   withTiming,
+  cancelAnimation,
 } from 'react-native-reanimated';
 
 export interface StepIndicatorProps {
@@ -42,10 +44,11 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({
 };
 
 const StepDot = ({ isCompleted, isCurrent, isFuture }: { isCompleted: boolean; isCurrent: boolean; isFuture: boolean }) => {
-  const animatedStyle = useAnimatedStyle(() => {
-    let scale = 1;
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
     if (isCurrent) {
-      scale = withRepeat(
+      scale.value = withRepeat(
         withSequence(
           withTiming(1.2, { duration: 500 }),
           withTiming(1, { duration: 500 })
@@ -53,13 +56,17 @@ const StepDot = ({ isCompleted, isCurrent, isFuture }: { isCompleted: boolean; i
         -1,
         true
       );
-    } else if (isCompleted) {
-      scale = withSpring(1);
+    } else {
+      cancelAnimation(scale);
+      scale.value = isCompleted ? withSpring(1) : 1;
     }
-    return {
-      transform: [{ scale }],
-    };
-  });
+
+    return () => cancelAnimation(scale);
+  }, [isCurrent, isCompleted, scale]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
 
   const getBgClass = () => {
     if (isCompleted || isCurrent) return 'bg-primary';

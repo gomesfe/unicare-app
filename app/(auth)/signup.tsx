@@ -174,9 +174,9 @@ export default function SignupScreen() {
 
           {/* Divisor Social */}
           <View className="flex-row items-center gap-3 my-2">
-            <View className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
+            <View className="flex-1 h-px bg-slate-200 dark:bg-cardDark" />
             <Type variant="caption" color="text-ink-400">ou cadastre-se com</Type>
-            <View className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
+            <View className="flex-1 h-px bg-slate-200 dark:bg-cardDark" />
           </View>
 
           {/* Social Logins */}
@@ -188,7 +188,7 @@ export default function SignupScreen() {
                   safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
                   router.push('/(onboarding)/consent');
                 }}
-                className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark shadow-sm"
+                className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl bg-white dark:bg-cardDark shadow-sm"
               >
                 <AppIcon name="google" size={18} color="#EA4335" />
                 <Type weight="bold">Google</Type>
@@ -201,7 +201,7 @@ export default function SignupScreen() {
                   safeHaptics.impact(Haptics.ImpactFeedbackStyle.Medium);
                   router.push('/(onboarding)/consent');
                 }}
-                className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-cardDark shadow-sm"
+                className="flex-row items-center justify-center gap-2 py-3.5 rounded-2xl bg-white dark:bg-cardDark shadow-sm"
               >
                 <AppIcon name="apple" size={18} color="#000000" />
                 <Type weight="bold">Apple</Type>
@@ -236,7 +236,7 @@ function InputField({
       <TouchableOpacity
         activeOpacity={1}
         onPress={() => inputRef.current?.focus()}
-        className="flex-row items-center border border-slate-200 dark:border-slate-800 rounded-2xl px-4 bg-white dark:bg-cardDark shadow-sm shadow-black/5"
+        className="flex-row items-center rounded-2xl px-4 bg-slate-100 dark:bg-cardDark2"
         style={{ minHeight: 52 }}
       >
         <TextInput

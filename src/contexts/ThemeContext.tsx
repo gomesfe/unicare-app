@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, ReactNode } from 'react';
-import { useColorScheme as useNativeColorScheme, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { useColorScheme as useNWColorScheme } from 'nativewind';
 import { DisplayMode, DISPLAY_PROFILES, DisplayProfile } from '../theme/ageProfiles';
 import { getColors } from '../theme/colors';

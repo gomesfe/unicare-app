@@ -20,7 +20,7 @@ export interface ButtonProps {
 
 const VARIANT_STYLE: Record<string, string> = {
   primary: "bg-[#00995D]",
-  secondary: "bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-800 shadow-sm",
+  secondary: "bg-white dark:bg-cardDark shadow-sm shadow-black/5",
   outline: "bg-transparent border border-[#00995D]",
   ghost: "bg-transparent",
   danger: "bg-danger-500",

@@ -43,8 +43,8 @@ const MoodButton = memo(({ item, index, isSelected, onSelect }: MoodButtonProps)
       onPress={() => onSelect(index)}
       className={`w-14 h-14 py-2 px-1 rounded-2xl items-center justify-center active:opacity-75 ${
         isSelected
-          ? 'bg-slate-100 dark:bg-slate-800 border-2 border-[#00995D] shadow-sm'
-          : 'bg-slate-50 dark:bg-slate-800/50'
+          ? 'bg-slate-100 dark:bg-cardDark border-2 border-[#00995D] shadow-sm'
+          : 'bg-slate-50 dark:bg-cardDark/50'
       }`}
     >
       <AppIcon
@@ -69,12 +69,12 @@ const SymptomPill = memo(({ symptom, isSelected, isSevere, onToggle }: SymptomPi
   return (
     <Pressable
       onPress={() => onToggle(symptom)}
-      className={`px-3.5 py-2 rounded-full border flex-row items-center gap-1.5 active:opacity-75 ${
+      className={`px-3.5 py-2 rounded-full flex-row items-center gap-1.5 active:opacity-75 ${
         isSelected
           ? isSevere
-            ? 'bg-danger-500 border-danger-500'
-            : 'bg-[#00995D] border-[#00995D]'
-          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+            ? 'bg-danger-500'
+            : 'bg-[#00995D]'
+          : 'bg-white dark:bg-cardDark shadow-sm shadow-black/5'
       }`}
     >
       {isSevere && (
@@ -203,7 +203,7 @@ export default function QuickCheckinModal() {
             placeholderTextColor="#9AA2A9"
             value={notes}
             onChangeText={setNotes}
-            className="border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3 text-ink-900 dark:text-white bg-slate-50 dark:bg-slate-800 mb-4"
+            className="rounded-2xl px-4 py-3 text-ink-900 dark:text-white bg-slate-50 dark:bg-cardDark mb-4"
             multiline
             style={{ minHeight: 70, textAlignVertical: 'top', fontSize: 14 }}
           />

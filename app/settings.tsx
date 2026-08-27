@@ -8,6 +8,7 @@ import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
 import { useAppStore } from '@/src/theme/useAppStore';
 import { useTheme } from '@/src/contexts/ThemeContext';
 import { AGE_PROFILES, AgeGroup } from '@/src/theme/ageProfiles';
@@ -19,15 +20,13 @@ import { AGE_PROFILES, AgeGroup } from '@/src/theme/ageProfiles';
 export default function SettingsScreen() {
   const router = useRouter();
   const { toggleColorScheme } = useTheme();
-  const {
-    ageGroup,
-    setAgeGroup,
-    darkMode,
-    fontOverride,
-    setFontOverride,
-    consent,
-    setConsent,
-  } = useAppStore();
+  const ageGroup = useAppStore((s) => s.ageGroup);
+  const setAgeGroup = useAppStore((s) => s.setAgeGroup);
+  const darkMode = useAppStore((s) => s.darkMode);
+  const fontOverride = useAppStore((s) => s.fontOverride);
+  const setFontOverride = useAppStore((s) => s.setFontOverride);
+  const consent = useAppStore((s) => s.consent);
+  const setConsent = useAppStore((s) => s.setConsent);
 
   const handleToggleTheme = React.useCallback(() => {
     safeHaptics.light();
@@ -36,12 +35,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.back()} className="mr-3 p-1">
-          <AppIcon name="arrow-back" size={24} color="#005C40" />
-        </Pressable>
-        <Type variant="h2" weight="bold">Configurações</Type>
-      </View>
+      <Header title="Configurações" />
 
       <ScrollView contentContainerClassName="px-6 pt-2 pb-12" showsVerticalScrollIndicator={false}>
         <SectionTitle label="Acessibilidade e Aparência" />
@@ -54,7 +48,7 @@ export default function SettingsScreen() {
             />
           </Row>
 
-          <View className="py-3 border-t border-slate-100 dark:border-slate-800">
+          <View className="py-3 border-t border-slate-100 dark:border-borderDark">
             <Type variant="bodySmall" weight="bold" className="mb-2">
               Tamanho da fonte (ajuste fino)
             </Type>
@@ -71,7 +65,7 @@ export default function SettingsScreen() {
             </Type>
           </View>
 
-          <View className="py-3 border-t border-slate-100 dark:border-slate-800">
+          <View className="py-3 border-t border-slate-100 dark:border-borderDark">
             <Type variant="bodySmall" weight="bold" className="mb-2">
               Estilo de visualização (densidade)
             </Type>
@@ -86,7 +80,7 @@ export default function SettingsScreen() {
                   className={`flex-1 py-2.5 rounded-xl items-center ${
                     ageGroup === g
                       ? 'bg-ink-900 dark:bg-white'
-                      : 'bg-slate-100 dark:bg-slate-800'
+                      : 'bg-slate-100 dark:bg-cardDark'
                   }`}
                 >
                   <Text
@@ -145,13 +139,13 @@ export default function SettingsScreen() {
               trackColor={{ true: '#00995D', false: '#E4E8EB' }}
             />
           </Row>
-          <View className="py-2.5 border-t border-slate-100 dark:border-slate-800 flex-row justify-between items-center">
-            <Type variant="bodySmall" color="text-ink-500">Versão dos Termos LGPD</Type>
-            <Type variant="caption" weight="bold" color="text-[#00995D] dark:text-[#B1D34B]">
-              v{consent.termsVersion} (Conforme Art. 11)
+          <View className="py-2.5 border-t border-slate-100 dark:border-borderDark flex-row justify-between items-center gap-2">
+            <Type variant="bodySmall" color="text-ink-500" numberOfLines={1} className="flex-1">Versão dos Termos LGPD</Type>
+            <Type variant="caption" weight="bold" color="text-[#00995D] dark:text-[#B1D34B]" numberOfLines={1}>
+              v{consent.termsVersion}
             </Type>
           </View>
-          <View className="pt-3 border-t border-slate-100 dark:border-slate-800 gap-2 mt-1">
+          <View className="pt-3 border-t border-slate-100 dark:border-borderDark gap-2 mt-1">
             <Button
               label="Baixar meus dados (Art. 18 LGPD)"
               variant="secondary"
@@ -232,7 +226,7 @@ function Row({
   return (
     <View
       className={`flex-row items-center justify-between py-3 ${
-        border ? 'border-t border-slate-100 dark:border-slate-800' : ''
+        border ? 'border-t border-slate-100 dark:border-borderDark' : ''
       }`}
     >
       <Type variant="body">{label}</Type>
@@ -259,7 +253,7 @@ function MenuRow({
         if (onPress) onPress();
       }}
       className={`flex-row items-center justify-between py-3.5 ${
-        border ? 'border-t border-slate-100 dark:border-slate-800' : ''
+        border ? 'border-t border-slate-100 dark:border-borderDark' : ''
       }`}
     >
       <Type

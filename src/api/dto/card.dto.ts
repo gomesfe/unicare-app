@@ -14,7 +14,7 @@ export interface DigitalHealthCardDto {
   ansRegisterNumber: string;
   qrCodeToken: string;
   hasCarencia: boolean;
-  carencias: Array<{ service: string; availableFrom: string }>;
+  carencias: { service: string; availableFrom: string }[];
 }
 
 export interface TelemedicineRoomDto {

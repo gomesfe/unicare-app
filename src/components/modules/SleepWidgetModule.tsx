@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import ProgressBar from '../ui/ProgressBar';
+import { ProgressBar } from '../ui/ProgressBar';
 import { AppIcon } from '../ui/AppIcon';
 
 export const SleepWidgetModule: React.FC = () => {

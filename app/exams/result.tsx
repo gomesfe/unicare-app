@@ -8,6 +8,8 @@ import { Type } from '@/src/components/ui/Type';
 import { Card } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { AppIcon, IconName } from '@/src/components/ui/AppIcon';
+import { Header } from '@/src/components/ui/Header';
+import { Badge, BadgeTone } from '@/src/components/ui/Badge';
 
 type Status = 'normal' | 'attention' | 'altered';
 
@@ -57,10 +59,10 @@ const MARKERS: Marker[] = [
   },
 ];
 
-const STATUS_CONFIG: Record<Status, { color: string; iconColor: string; bg: string; icon: IconName; label: string }> = {
-  normal: { color: 'text-emerald-700 dark:text-emerald-300', iconColor: '#059669', bg: 'bg-emerald-100 dark:bg-emerald-950/50', icon: 'check', label: 'Normal' },
-  attention: { color: 'text-amber-700 dark:text-amber-300', iconColor: '#D97706', bg: 'bg-amber-100 dark:bg-amber-900/40', icon: 'warning', label: 'Atenção' },
-  altered: { color: 'text-danger-500', iconColor: '#DC2626', bg: 'bg-danger-100 dark:bg-danger-900/40', icon: 'close', label: 'Alterado' },
+const STATUS_CONFIG: Record<Status, { tone: BadgeTone; iconColor: string; icon: IconName; label: string }> = {
+  normal: { tone: 'success', iconColor: '#059669', icon: 'check', label: 'Normal' },
+  attention: { tone: 'warning', iconColor: '#D97706', icon: 'warning', label: 'Atenção' },
+  altered: { tone: 'danger', iconColor: '#DC2626', icon: 'close', label: 'Alterado' },
 };
 
 const BiomarkerCardItem = memo(({
@@ -89,14 +91,16 @@ const BiomarkerCardItem = memo(({
           </View>
         </View>
 
-        <View className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 ${cfg.bg}`}>
-          <AppIcon name={cfg.icon} size={13} color={cfg.iconColor} />
-          <Type variant="caption" weight="bold" color={cfg.color}>{cfg.label}</Type>
-        </View>
+        <Badge
+          label={cfg.label}
+          tone={cfg.tone}
+          size="sm"
+          icon={<AppIcon name={cfg.icon} size={13} color={cfg.iconColor} />}
+        />
       </Pressable>
 
       {isExpanded && (
-        <View className="px-4 pb-4 pt-1 bg-slate-50 dark:bg-cardDark border-t border-slate-100 dark:border-slate-800">
+        <View className="px-4 pb-4 pt-1 bg-slate-50 dark:bg-cardDark border-t border-slate-100 dark:border-borderDark">
           <Type variant="bodySmall" color="text-ink-600 dark:text-ink-300">
             {marker.explanation}
           </Type>
@@ -133,12 +137,7 @@ export default function ExamResultScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50 dark:bg-backgroundDark">
-      <View className="flex-row items-center px-6 pt-3 pb-2">
-        <Pressable onPress={() => router.replace('/(tabs)/home')} className="mr-3 p-1 active:opacity-70">
-          <AppIcon name="arrow-back" size={24} color="#005C40" />
-        </Pressable>
-        <Type variant="h3" weight="bold">Laudo Descomplicado</Type>
-      </View>
+      <Header title="Laudo Descomplicado" onBack={() => router.replace('/(tabs)/home')} />
 
       <ScrollView contentContainerClassName="px-6 pt-2 pb-12" showsVerticalScrollIndicator={false}>
         <Type variant="caption" color="text-ink-400">Hemograma + Perfil Lipídico</Type>

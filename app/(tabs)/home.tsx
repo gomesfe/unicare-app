@@ -1,12 +1,15 @@
 import React from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Svg, Circle, Path, Polyline } from 'react-native-svg';
+import { Svg, Path, Polyline } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { safeHaptics } from '@/src/utils/haptics';
 import { Type } from '@/src/components/ui/Type';
 import { AppIcon } from '@/src/components/ui/AppIcon';
+import { Badge } from '@/src/components/ui/Badge';
+import { ProgressRing } from '@/src/components/ui/ProgressRing';
 import { ModularGridContainer } from '@/src/components/modular-grid/ModularGridContainer';
+import { HeroHealthScoreModule } from '@/src/components/modules/HeroHealthScoreModule';
 import { useModularGridStore } from '@/src/components/modular-grid/useModularGridStore';
 import { useAppStore } from '@/src/theme/useAppStore';
 import { WidgetItem } from '@/src/components/modular-grid/types';
@@ -57,7 +60,6 @@ export default function HomeScreen() {
   const renderWidgetContent = React.useCallback((widget: WidgetItem) => {
     const isSmall = widget.size === 'small';
     const isMedium = widget.size === 'medium';
-    const isLarge = widget.size === 'large';
 
     switch (widget.type) {
       // 1. HEALTH SCORE
@@ -72,32 +74,13 @@ export default function HomeScreen() {
                   </Type>
                   <Type variant="caption" color="text-ink-400">/100</Type>
                 </View>
-                <View className="w-9 h-9 items-center justify-center">
-                  <Svg width={36} height={36} viewBox="0 0 36 36">
-                    <Circle cx="18" cy="18" r="14" stroke="#E2E8F0" strokeWidth="4" fill="none" />
-                    <Circle
-                      cx="18"
-                      cy="18"
-                      r="14"
-                      stroke="#00995D"
-                      strokeWidth="4"
-                      strokeDasharray={`${2 * Math.PI * 14}`}
-                      strokeDashoffset={`${2 * Math.PI * 14 * (1 - 0.82)}`}
-                      strokeLinecap="round"
-                      fill="none"
-                      transform="rotate(-90 18 18)"
-                    />
-                  </Svg>
-                  <View className="absolute">
-                    <AppIcon name="shield" size={11} color="#00995D" />
-                  </View>
-                </View>
+                <ProgressRing progress={0.82} size={36} strokeWidth={4} color="#00995D">
+                  <AppIcon name="shield" size={11} color="#00995D" />
+                </ProgressRing>
               </View>
               <View>
-                <Type variant="caption" color="text-[#005C40] dark:text-[#B1D34B]" weight="bold" numberOfLines={1}>
-                  Grau A · Excelente
-                </Type>
-                <Type variant="caption" color="text-ink-400" style={{ fontSize: 10 }}>
+                <Badge label="Grau A · Excelente" tone="success" size="sm" />
+                <Type variant="caption" color="text-ink-400" style={{ fontSize: 10, marginTop: 2 }}>
                   +4% no mês
                 </Type>
               </View>
@@ -114,36 +97,15 @@ export default function HomeScreen() {
                     82
                   </Type>
                   <Type variant="body" color="text-ink-400">/100</Type>
-                  <View className="bg-emerald-100 dark:bg-emerald-900 px-2 py-0.5 rounded-full">
-                    <Type variant="caption" color="text-[#005C40] dark:text-[#B1D34B]" weight="bold">
-                      Grau A
-                    </Type>
-                  </View>
+                  <Badge label="Grau A" tone="success" size="sm" />
                 </View>
                 <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="mt-0.5">
                   Risco cardiovascular baixo · +4% vs mês anterior
                 </Type>
               </View>
-              <View className="w-14 h-14 items-center justify-center">
-                <Svg width={56} height={56} viewBox="0 0 56 56">
-                  <Circle cx="28" cy="28" r="22" stroke="#E2E8F0" strokeWidth="5" fill="none" />
-                  <Circle
-                    cx="28"
-                    cy="28"
-                    r="22"
-                    stroke="#00995D"
-                    strokeWidth="5"
-                    strokeDasharray={`${2 * Math.PI * 22}`}
-                    strokeDashoffset={`${2 * Math.PI * 22 * (1 - 0.82)}`}
-                    strokeLinecap="round"
-                    fill="none"
-                    transform="rotate(-90 28 28)"
-                  />
-                </Svg>
-                <View className="absolute">
-                  <AppIcon name="shield" size={18} color="#00995D" />
-                </View>
-              </View>
+              <ProgressRing progress={0.82} size={56} strokeWidth={5} color="#00995D">
+                <AppIcon name="shield" size={18} color="#00995D" />
+              </ProgressRing>
             </View>
           );
         }
@@ -163,49 +125,32 @@ export default function HomeScreen() {
                   Grau A · Excelente (+4% no mês)
                 </Type>
               </View>
-              <View className="w-14 h-14 items-center justify-center">
-                <Svg width={56} height={56} viewBox="0 0 56 56">
-                  <Circle cx="28" cy="28" r="22" stroke="#E2E8F0" strokeWidth="5" fill="none" />
-                  <Circle
-                    cx="28"
-                    cy="28"
-                    r="22"
-                    stroke="#00995D"
-                    strokeWidth="5"
-                    strokeDasharray={`${2 * Math.PI * 22}`}
-                    strokeDashoffset={`${2 * Math.PI * 22 * (1 - 0.82)}`}
-                    strokeLinecap="round"
-                    fill="none"
-                    transform="rotate(-90 28 28)"
-                  />
-                </Svg>
-                <View className="absolute">
-                  <AppIcon name="shield" size={18} color="#00995D" />
-                </View>
-              </View>
+              <ProgressRing progress={0.82} size={56} strokeWidth={5} color="#00995D">
+                <AppIcon name="shield" size={18} color="#00995D" />
+              </ProgressRing>
             </View>
 
             {/* 4 Indicadores Rápidos */}
             <View className="flex-row flex-wrap justify-between gap-1.5 my-1.5">
-              <View className="w-[48%] bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <View className="w-[48%] bg-white dark:bg-cardDark p-2 rounded-xl shadow-sm shadow-black/5">
                 <Type variant="caption" color="text-ink-400" style={{ fontSize: 9 }}>SONO</Type>
                 <Type variant="bodySmall" weight="bold">7h 20m (92%)</Type>
               </View>
-              <View className="w-[48%] bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <View className="w-[48%] bg-white dark:bg-cardDark p-2 rounded-xl shadow-sm shadow-black/5">
                 <Type variant="caption" color="text-ink-400" style={{ fontSize: 9 }}>ÁGUA</Type>
                 <Type variant="bodySmall" weight="bold">1.6L (80%)</Type>
               </View>
-              <View className="w-[48%] bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <View className="w-[48%] bg-white dark:bg-cardDark p-2 rounded-xl shadow-sm shadow-black/5">
                 <Type variant="caption" color="text-ink-400" style={{ fontSize: 9 }}>PASSOS</Type>
                 <Type variant="bodySmall" weight="bold">5.420 / 10k</Type>
               </View>
-              <View className="w-[48%] bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <View className="w-[48%] bg-white dark:bg-cardDark p-2 rounded-xl shadow-sm shadow-black/5">
                 <Type variant="caption" color="text-ink-400" style={{ fontSize: 9 }}>CALORIAS</Type>
                 <Type variant="bodySmall" weight="bold">1.480 kcal</Type>
               </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
               <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 Rotina mantém score excelente
               </Type>
@@ -279,7 +224,7 @@ export default function HomeScreen() {
             </View>
 
             {/* Histórico 7 Dias com labels */}
-            <View className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <View className="bg-white dark:bg-cardDark p-2.5 rounded-2xl shadow-sm shadow-black/5">
               <View className="flex-row justify-between items-end h-16 pb-1">
                 {[
                   { d: 'S', h: 6.5 },
@@ -303,11 +248,11 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 Profundo: 2h 10m · REM: 1h 45m
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#D97706]">
+              <Type variant="caption" weight="bold" color="text-[#D97706]" numberOfLines={1}>
                 Ver sono →
               </Type>
             </View>
@@ -374,7 +319,7 @@ export default function HomeScreen() {
             </View>
 
             {/* Linha do tempo de ingestão */}
-            <View className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <View className="bg-white dark:bg-cardDark p-2.5 rounded-2xl shadow-sm shadow-black/5">
               <Type variant="caption" color="text-ink-400" className="mb-1.5" style={{ fontSize: 10 }}>REGISTROS DE HOJE</Type>
               <View className="flex-row justify-between">
                 <View className="items-center"><Type variant="caption" weight="bold">08:00</Type><Type variant="caption" color="text-blue-600" style={{ fontSize: 10 }}>+400ml</Type></View>
@@ -384,11 +329,11 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 Faltam 400ml para completar
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#0284C7]">
+              <Type variant="caption" weight="bold" color="text-[#0284C7]" numberOfLines={1}>
                 + Registrar copo
               </Type>
             </View>
@@ -450,7 +395,7 @@ export default function HomeScreen() {
             </View>
 
             {/* Macro Breakdown */}
-            <View className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 gap-2">
+            <View className="bg-white dark:bg-cardDark p-2.5 rounded-2xl shadow-sm shadow-black/5 gap-2">
               <View>
                 <View className="flex-row justify-between mb-0.5"><Type variant="caption" style={{ fontSize: 10 }}>Carboidratos (180g / 220g)</Type><Type variant="caption" weight="bold" style={{ fontSize: 10 }}>81%</Type></View>
                 <View className="h-1.5 bg-pink-100 dark:bg-pink-950 rounded-full overflow-hidden"><View className="h-full bg-pink-500 rounded-full" style={{ width: '81%' }} /></View>
@@ -465,11 +410,11 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 Café (420) · Almoço (680) · Lanche (380)
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#EC4899]">
+              <Type variant="caption" weight="bold" color="text-[#EC4899]" numberOfLines={1}>
                 + Diário
               </Type>
             </View>
@@ -529,16 +474,22 @@ export default function HomeScreen() {
             </View>
 
             {/* Atividades do dia */}
-            <View className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 gap-1.5">
-              <View className="flex-row justify-between items-center"><Type variant="caption" weight="bold">Caminhada Matinal</Type><Type variant="caption" color="text-[#00995D]" weight="bold">32 min · 3.100 passos</Type></View>
-              <View className="flex-row justify-between items-center"><Type variant="caption" weight="bold">Deslocamento Tarde</Type><Type variant="caption" color="text-[#00995D]" weight="bold">20 min · 2.320 passos</Type></View>
+            <View className="bg-white dark:bg-cardDark p-2.5 rounded-2xl shadow-sm shadow-black/5 gap-1.5">
+              <View className="flex-row justify-between items-center gap-2">
+                <Type variant="caption" weight="bold" numberOfLines={1} className="flex-1">Caminhada Matinal</Type>
+                <Type variant="caption" color="text-[#00995D]" weight="bold" numberOfLines={1}>32 min · 3.100 passos</Type>
+              </View>
+              <View className="flex-row justify-between items-center gap-2">
+                <Type variant="caption" weight="bold" numberOfLines={1} className="flex-1">Deslocamento Tarde</Type>
+                <Type variant="caption" color="text-[#00995D]" weight="bold" numberOfLines={1}>20 min · 2.320 passos</Type>
+              </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 Meta recomendada: 10.000 passos
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#00995D]">
+              <Type variant="caption" weight="bold" color="text-[#00995D]" numberOfLines={1}>
                 Ver treino →
               </Type>
             </View>
@@ -611,7 +562,7 @@ export default function HomeScreen() {
             </View>
 
             {/* Traçado ECG Ampliado */}
-            <View className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <View className="bg-white dark:bg-cardDark p-2.5 rounded-2xl shadow-sm shadow-black/5">
               <Svg width="100%" height="40" viewBox="0 0 200 40">
                 <Polyline
                   points="0,20 40,20 55,4 70,36 85,12 100,24 115,20 145,20 160,6 175,34 190,14 200,20"
@@ -624,11 +575,11 @@ export default function HomeScreen() {
               </Svg>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 VFC: 58ms (Excelente) · Estresse baixo
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#EA580C]">
+              <Type variant="caption" weight="bold" color="text-[#EA580C]" numberOfLines={1}>
                 Check-in →
               </Type>
             </View>
@@ -695,17 +646,26 @@ export default function HomeScreen() {
             </View>
 
             {/* Destaque de 3 Biomarcadores */}
-            <View className="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 gap-1.5">
-              <View className="flex-row justify-between items-center"><Type variant="caption" weight="bold">Hemoglobina</Type><Type variant="caption" color="text-purple-700 dark:text-purple-300" weight="bold">14.2 g/dL (Ideal)</Type></View>
-              <View className="flex-row justify-between items-center"><Type variant="caption" weight="bold">Glicemia em Jejum</Type><Type variant="caption" color="text-purple-700 dark:text-purple-300" weight="bold">89 mg/dL (Ótimo)</Type></View>
-              <View className="flex-row justify-between items-center"><Type variant="caption" weight="bold">Colesterol Total</Type><Type variant="caption" color="text-purple-700 dark:text-purple-300" weight="bold">172 mg/dL (Normal)</Type></View>
+            <View className="bg-white dark:bg-cardDark p-2.5 rounded-2xl shadow-sm shadow-black/5 gap-1.5">
+              <View className="flex-row justify-between items-center gap-2">
+                <Type variant="caption" weight="bold" numberOfLines={1} className="flex-1">Hemoglobina</Type>
+                <Type variant="caption" color="text-purple-700 dark:text-purple-300" weight="bold" numberOfLines={1}>14.2 g/dL (Ideal)</Type>
+              </View>
+              <View className="flex-row justify-between items-center gap-2">
+                <Type variant="caption" weight="bold" numberOfLines={1} className="flex-1">Glicemia em Jejum</Type>
+                <Type variant="caption" color="text-purple-700 dark:text-purple-300" weight="bold" numberOfLines={1}>89 mg/dL (Ótimo)</Type>
+              </View>
+              <View className="flex-row justify-between items-center gap-2">
+                <Type variant="caption" weight="bold" numberOfLines={1} className="flex-1">Colesterol Total</Type>
+                <Type variant="caption" color="text-purple-700 dark:text-purple-300" weight="bold" numberOfLines={1}>172 mg/dL (Normal)</Type>
+              </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
                 Sem alterações críticas detectadas
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#8B5CF6]">
+              <Type variant="caption" weight="bold" color="text-[#8B5CF6]" numberOfLines={1}>
                 Abrir Laudo IA →
               </Type>
             </View>
@@ -747,7 +707,7 @@ export default function HomeScreen() {
                   </Type>
                 </View>
               </View>
-              <View className="flex-row justify-between items-end mt-1 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+              <View className="flex-row justify-between items-end mt-1 pt-1.5 border-t border-slate-100 dark:border-borderDark">
                 <Type variant="caption" color="text-ink-600 dark:text-ink-300">
                   {userFullName} · {userCardNumber}
                 </Type>
@@ -763,13 +723,13 @@ export default function HomeScreen() {
         return (
           <View className="flex-1 justify-between py-1">
             <View className="flex-row justify-between items-start">
-              <View>
+              <View className="flex-1 pr-2">
                 <Type variant="caption" color="text-ink-400" style={{ fontSize: 10 }}>CARTEIRINHA DIGITAL</Type>
-                <Type variant="h2" weight="bold">Unimed Nacional</Type>
+                <Type variant="h2" weight="bold" numberOfLines={1}>Unimed Nacional</Type>
               </View>
-              <View className="bg-[#00995D] px-2.5 py-1 rounded-full">
-                <Type variant="caption" weight="bold" color="text-white" style={{ fontSize: 10 }}>
-                  Plano Especial · Apartamento
+              <View className="bg-[#00995D] px-2.5 py-1 rounded-pill">
+                <Type variant="caption" weight="bold" color="text-white" style={{ fontSize: 10 }} numberOfLines={1}>
+                  Plano Especial
                 </Type>
               </View>
             </View>
@@ -791,12 +751,12 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex-row justify-between items-center">
-              <Type variant="caption" color="text-ink-600 dark:text-ink-300">
-                Pronto Atendimento Virtual 24h
+            <View className="pt-1.5 border-t border-slate-200 dark:border-borderDark flex-row justify-between items-center">
+              <Type variant="caption" color="text-ink-600 dark:text-ink-300" numberOfLines={1} className="flex-1 pr-2">
+                Pronto Atendimento 24h
               </Type>
-              <Type variant="caption" weight="bold" color="text-[#00995D]">
-                Acessar Telemedicina →
+              <Type variant="caption" weight="bold" color="text-[#00995D]" numberOfLines={1}>
+                Telemedicina →
               </Type>
             </View>
           </View>
@@ -809,7 +769,7 @@ export default function HomeScreen() {
       {/* Top Header */}
       <View className="flex-row items-center justify-between px-6 pt-3 pb-2">
         <View className="flex-row items-center gap-3">
-          <View className="w-11 h-11 rounded-full bg-slate-200 dark:bg-slate-800 items-center justify-center border border-slate-300 dark:border-slate-700 shadow-sm">
+          <View className="w-11 h-11 rounded-full bg-slate-200 dark:bg-cardDark items-center justify-center border border-slate-300 dark:border-borderDark shadow-sm">
             <Type variant="body" weight="bold" color="text-[#00995D] dark:text-[#B1D34B]">
               {userInitials}
             </Type>
@@ -838,7 +798,7 @@ export default function HomeScreen() {
             <>
               <Pressable
                 onPress={() => router.push('/settings')}
-                className="w-10 h-10 rounded-full bg-white dark:bg-cardDark items-center justify-center border border-slate-200 dark:border-slate-800 shadow-sm"
+                className="w-10 h-10 rounded-full bg-white dark:bg-cardDark items-center justify-center border border-slate-200 dark:border-borderDark shadow-sm"
               >
                 <AppIcon name="bell" size={18} color="#005C40" />
               </Pressable>
@@ -847,7 +807,7 @@ export default function HomeScreen() {
                   safeHaptics.heavy();
                   toggleEditMode();
                 }}
-                className="w-10 h-10 rounded-full bg-white dark:bg-cardDark items-center justify-center border border-slate-200 dark:border-slate-800 shadow-sm"
+                className="w-10 h-10 rounded-full bg-white dark:bg-cardDark items-center justify-center border border-slate-200 dark:border-borderDark shadow-sm"
               >
                 <AppIcon name="edit" size={18} color="#005C40" />
               </Pressable>
@@ -861,8 +821,15 @@ export default function HomeScreen() {
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 128 }}
         showsVerticalScrollIndicator={false}
       >
-        <Type variant="body" color="text-ink-500" className="mb-3">
+        <Type variant="body" color="text-ink-500" className="mb-1">
           Sua saúde em um piscar de olhos
+        </Type>
+
+        {/* Hero — Anel de Health Score por sistema do corpo */}
+        <HeroHealthScoreModule size={220} />
+
+        <Type variant="h3" weight="bold" className="mt-5 mb-3">
+          Painel do dia
         </Type>
 
         {/* Sistema Modular de Grid iOS */}
@@ -871,6 +838,25 @@ export default function HomeScreen() {
           onWidgetPress={handleNavigate}
         />
       </ScrollView>
+
+      {/* Atalho flutuante para WhatsApp (apenas visual, sem deep link por enquanto) */}
+      {!isEditMode && (
+        <Pressable
+          onPress={() => safeHaptics.light()}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir WhatsApp"
+          className="absolute bottom-28 right-6 w-14 h-14 rounded-full bg-[#25D366] items-center justify-center shadow-lg active:opacity-85"
+          style={{
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.18,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+        >
+          <AppIcon name="whatsapp" size={28} color="#FFFFFF" />
+        </Pressable>
+      )}
     </SafeAreaView>
   );
 }

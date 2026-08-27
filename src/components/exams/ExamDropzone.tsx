@@ -6,6 +6,7 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
+  cancelAnimation,
 } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { safeHaptics } from '@/src/utils/haptics';
@@ -35,7 +36,8 @@ export default function ExamDropzone({
       -1,
       true
     );
-  }, []);
+    return () => cancelAnimation(scale);
+  }, [scale]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {

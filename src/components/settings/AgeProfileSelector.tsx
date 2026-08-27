@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useState, useTransition } from 'react';
+import React, { memo, useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/src/contexts/ThemeContext';
@@ -89,21 +89,10 @@ export default function AgeProfileSelector() {
   const { t } = useTranslation();
   const { ageProfile, setAgeProfile, isHighContrast } = useTheme();
 
-  const [optimisticProfile, setOptimisticProfile] = useState<string>(ageProfile);
-  const [, startTransition] = useTransition();
-
-  // Sync if context updates externally
-  React.useEffect(() => {
-    setOptimisticProfile(ageProfile);
-  }, [ageProfile]);
-
   const handleSelect = useCallback(
     (id: string) => {
       safeHaptics.selection();
-      setOptimisticProfile(id);
-      startTransition(() => {
-        setAgeProfile(id);
-      });
+      setAgeProfile(id);
     },
     [setAgeProfile]
   );
@@ -136,7 +125,7 @@ export default function AgeProfileSelector() {
           <ProfileItem
             key={profile.id}
             profile={profile}
-            isSelected={optimisticProfile === profile.id}
+            isSelected={ageProfile === profile.id}
             isHighContrast={isHighContrast}
             onSelect={handleSelect}
           />
